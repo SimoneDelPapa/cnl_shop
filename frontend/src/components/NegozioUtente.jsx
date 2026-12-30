@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import ProdottoCard from './ProdottoCard';
 import GestioneAtleti from './GestioneAtleti';
+import ModalGuidaTaglie from './ModalGuidaTaglie';
+import { ottimizzaImmagine } from '../utils/cloudinary';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faTrashCan, 
@@ -16,7 +18,10 @@ import {
   faPenToSquare,
   faChevronDown,
   faChevronUp,
-  faBoxArchive
+  faBoxArchive,
+  faMagnifyingGlass,
+  faCopy,
+  faCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 
@@ -38,7 +43,10 @@ export default function NegozioUtente({
   onAnnullaOrdine
 }) {
   const [mostraModalPaypal, setMostraModalPaypal] = useState(false);
+  const [causaleCopiata, setCausaleCopiata] = useState(false);
   const [vistaAttiva, setVistaAttiva] = useState('ordini');
+  const [ricercaCatalogo, setRicercaCatalogo] = useState('');
+  const [guidaTaglieScalaId, setGuidaTaglieScalaId] = useState(undefined);
   const [atletiEspansi, setAtletiEspansi] = useState(() => new Set());
 
   // Tracciamo il settore precedente per rilevare il cambio durante il render (senza cascading render)
@@ -47,6 +55,7 @@ export default function NegozioUtente({
   if (prevSettore !== settoreUtente) {
     setPrevSettore(settoreUtente);
     setVistaAttiva('ordini');
+    setRicercaCatalogo('');
     setAtletiEspansi(new Set());
   }
 
@@ -84,6 +93,12 @@ export default function NegozioUtente({
   };
 
   const prodottiVisibili = prodotti.filter(p => p.attivo !== false);
+
+  const prodottiFiltrati = useMemo(() => {
+    const q = ricercaCatalogo.trim().toLowerCase();
+    if (!q) return prodottiVisibili;
+    return prodottiVisibili.filter(p => (p.nome || '').toLowerCase().includes(q));
+  }, [prodottiVisibili, ricercaCatalogo]);
 
   const formattaData = (timestamp) => {
     if (!timestamp) return "Recente";
@@ -170,6 +185,26 @@ export default function NegozioUtente({
     }, 0);
   }, 0);
 
+  const causaleSuggerita = useMemo(() => {
+    const atletiNonSaldati = ordiniPerAtleta
+      .filter(g => g.articoli.some(a => !a.pagatoOrdine && a.statoOrdine !== "Annullato"))
+      .map(g => g.atleta);
+    const nomi = atletiNonSaldati.length > 0
+      ? atletiNonSaldati.join(', ')
+      : `${utenteLoggato?.nome || ''} ${utenteLoggato?.cognome || ''}`.trim() || 'Atleta';
+    return `CNL ${settoreUtente.toUpperCase()} - ${nomi}`;
+  }, [ordiniPerAtleta, settoreUtente, utenteLoggato]);
+
+  const copiaCausale = async () => {
+    try {
+      await navigator.clipboard.writeText(causaleSuggerita);
+      setCausaleCopiata(true);
+      setTimeout(() => setCausaleCopiata(false), 2200);
+    } catch {
+      // Fallback silenzioso se clipboard API non disponibile
+    }
+  };
+
   return (
     <div className="w-full max-w-full space-y-4 box-border">
       
@@ -205,7 +240,28 @@ export default function NegozioUtente({
                 <span className="font-bold text-amber-800">Da saldare:</span>
                 <span className="font-black text-amber-950 text-base tabular-nums">€{totaleDaSaldare.toFixed(2)}</span>
               </div>
-              <p className="text-xs text-slate-400">Specifica il profilo nella causale del versamento.</p>
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                    Causale consigliata
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copiaCausale}
+                    className={`text-[11px] font-black px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      causaleCopiata
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-white text-[#002b80] border-blue-200 hover:bg-blue-50'
+                    }`}
+                  >
+                    <FontAwesomeIcon icon={causaleCopiata ? faCheck : faCopy} className="text-[10px]" />
+                    <span>{causaleCopiata ? 'Copiata!' : 'Copia'}</span>
+                  </button>
+                </div>
+                <p className="text-xs font-black text-slate-800 break-words select-all">
+                  {causaleSuggerita}
+                </p>
+              </div>
             </div>
 
             {/* PULSANTE PAGA SU TUTTA LA RIGA */}
@@ -289,14 +345,53 @@ export default function NegozioUtente({
 
       {/* VISTA 1: CATALOGO PRODOTTI */}
       {vistaAttiva === 'catalogo' && (
-        <section className="w-full animate-in fade-in duration-150">
+        <section className="w-full space-y-3.5 animate-in fade-in duration-150">
+          {prodottiVisibili.length > 0 && (
+            <div className="relative w-full">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"
+              />
+              <input
+                type="search"
+                value={ricercaCatalogo}
+                onChange={e => setRicercaCatalogo(e.target.value)}
+                placeholder={`Cerca nel catalogo ${settoreUtente}...`}
+                className="w-full h-11 bg-white border border-slate-200/90 rounded-2xl pl-9 pr-10 text-xs sm:text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#002b80] shadow-2xs"
+              />
+              {ricercaCatalogo && (
+                <button
+                  type="button"
+                  onClick={() => setRicercaCatalogo('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs cursor-pointer"
+                  aria-label="Cancella ricerca"
+                >
+                  <FontAwesomeIcon icon={faXmark} />
+                </button>
+              )}
+            </div>
+          )}
+
           {prodottiVisibili.length === 0 ? (
             <div className="p-12 text-center bg-white border border-slate-200/90 rounded-3xl shadow-2xs">
               <p className="text-sm font-bold text-slate-400">Nessun articolo a catalogo per {settoreUtente}.</p>
             </div>
+          ) : prodottiFiltrati.length === 0 ? (
+            <div className="p-10 text-center bg-white border border-slate-200/90 rounded-3xl shadow-2xs space-y-2">
+              <p className="text-sm font-bold text-slate-500">
+                Nessun articolo trovato per "{ricercaCatalogo}".
+              </p>
+              <button
+                type="button"
+                onClick={() => setRicercaCatalogo('')}
+                className="text-xs font-black text-[#002b80] hover:underline cursor-pointer"
+              >
+                Mostra tutto il catalogo
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full box-border">
-              {prodottiVisibili.map(prodotto => (
+              {prodottiFiltrati.map(prodotto => (
                 <ProdottoCard 
                   key={prodotto.id} 
                   prodotto={prodotto} 
@@ -306,12 +401,20 @@ export default function NegozioUtente({
                   listaAtleti={listaAtleti}
                   settoreUtente={settoreUtente}
                   onZoomFoto={onZoomFoto}
+                  onApriGuidaTaglie={(scalaId) => setGuidaTaglieScalaId(scalaId)}
                 />
               ))}
             </div>
           )}
         </section>
       )}
+
+      <ModalGuidaTaglie
+        isOpen={guidaTaglieScalaId !== undefined}
+        onClose={() => setGuidaTaglieScalaId(undefined)}
+        settoreUtente={settoreUtente}
+        scalaEvidenziataId={guidaTaglieScalaId}
+      />
 
       {/* VISTA 2: FORNITURE RICHIESTE */}
       {vistaAttiva === 'ordini' && (
@@ -411,7 +514,7 @@ export default function NegozioUtente({
                                   className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 cursor-zoom-in shadow-2xs"
                                   title="Ingrandisci"
                                 >
-                                  <img src={art.immagine_url} alt="" className="w-full h-full object-contain" />
+                                  <img src={ottimizzaImmagine(art.immagine_url, 200)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                                 </div>
                               ) : (
                                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0 text-lg shadow-2xs">

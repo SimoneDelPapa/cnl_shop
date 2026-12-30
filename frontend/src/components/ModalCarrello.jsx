@@ -11,6 +11,7 @@ import {
   faReceipt
 } from '@fortawesome/free-solid-svg-icons';
 import { getTaglieByScalaId } from '../utils/taglie';
+import { ottimizzaImmagine } from '../utils/cloudinary';
 
 const NUMERI_CALOTTA = Array.from({ length: 15 }, (_, i) => i + 1);
 
@@ -208,7 +209,7 @@ export default function ModalCarrello({
                         onClick={() => onZoomFoto && onZoomFoto(item.immagine_url, item.nomeProdotto)}
                         className="w-16 h-16 rounded-2xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 cursor-zoom-in shadow-2xs"
                       >
-                        <img src={item.immagine_url} alt="" className="w-full h-full object-contain" />
+                        <img src={ottimizzaImmagine(item.immagine_url, 200)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />
                       </div>
                     ) : (
                       <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0 text-xl shadow-2xs">

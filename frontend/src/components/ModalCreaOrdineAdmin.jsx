@@ -13,6 +13,7 @@ import {
   faPenToSquare
 } from '@fortawesome/free-solid-svg-icons';
 import { getTaglieByScalaId } from '../utils/taglie';
+import { ottimizzaImmagine } from '../utils/cloudinary';
 
 const TAGLIE_DEFAULT = ["4XS", "3XS", "2XS", "XS", "S", "M", "L", "XL", "2XL", "3XL"];
 const NUMERI_CALOTTA = Array.from({ length: 15 }, (_, i) => i + 1);
@@ -293,7 +294,7 @@ function ContenutoCreaOrdineAdmin({
                           className={`w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 p-1 flex items-center justify-center shrink-0 ${prod.immagine_url ? 'cursor-zoom-in' : ''}`}
                         >
                           {prod.immagine_url ? (
-                            <img src={prod.immagine_url} alt={prod.nome} className="w-full h-full object-contain" />
+                            <img src={ottimizzaImmagine(prod.immagine_url, 200)} alt={prod.nome} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                           ) : (
                             <FontAwesomeIcon icon={faShirt} className="text-slate-300 text-xl" />
                           )}

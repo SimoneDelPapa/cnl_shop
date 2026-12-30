@@ -1,12 +1,25 @@
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTriangleExclamation, faXmark, faBoxesPacking } from '@fortawesome/free-solid-svg-icons';
+import { faTriangleExclamation, faXmark, faBoxesPacking, faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 
 export default function BannerNotifiche({ notifiche = [], onConfermaPagamento }) {
   const [notificaAperta, setNotificaAperta] = useState(null);
+  const [causaleCopiata, setCausaleCopiata] = useState(false);
 
   if (!notifiche || notifiche.length === 0) return null;
+
+  const copiaCausaleNotifica = async () => {
+    if (!notificaAperta) return;
+    const testo = `CNL ${(notificaAperta.disciplina || 'PALLANUOTO').toUpperCase()} - Saldo forniture`;
+    try {
+      await navigator.clipboard.writeText(testo);
+      setCausaleCopiata(true);
+      setTimeout(() => setCausaleCopiata(false), 2200);
+    } catch {
+      // Fallback silenzioso
+    }
+  };
 
   const handlePagaClick = () => {
     if (!notificaAperta) return;
@@ -173,9 +186,31 @@ export default function BannerNotifiche({ notifiche = [], onConfermaPagamento })
                 </span>
               </div>
 
-              <p className="text-[11px] font-semibold text-slate-400 text-center italic">
-                Specifica il nominativo dell'atleta nella causale del versamento.
-              </p>
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                    Causale consigliata
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copiaCausaleNotifica}
+                    className={`text-[11px] font-black px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      causaleCopiata
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-white text-[#002b80] border-blue-200 hover:bg-blue-50'
+                    }`}
+                  >
+                    <FontAwesomeIcon icon={causaleCopiata ? faCheck : faCopy} className="text-[10px]" />
+                    <span>{causaleCopiata ? 'Copiata!' : 'Copia'}</span>
+                  </button>
+                </div>
+                <p className="text-xs font-black text-slate-800 break-words select-all">
+                  CNL {(notificaAperta.disciplina || 'PALLANUOTO').toUpperCase()} - Saldo forniture
+                </p>
+                <p className="text-[11px] font-semibold text-slate-400">
+                  Aggiungi il nominativo dell'atleta nella causale del versamento.
+                </p>
+              </div>
             </div>
 
             <div className="w-full pt-4 border-t border-slate-100 shrink-0">

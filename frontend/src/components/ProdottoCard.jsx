@@ -4,9 +4,11 @@ import {
   faCartPlus, 
   faShirt, 
   faLock,
-  faTriangleExclamation
+  faTriangleExclamation,
+  faRuler
 } from '@fortawesome/free-solid-svg-icons';
 import { getTaglieByScalaId } from '../utils/taglie';
+import { ottimizzaImmagine } from '../utils/cloudinary';
 
 const TAGLIE_DEFAULT = ["4XS", "3XS", "2XS", "XS", "S", "M", "L", "XL", "2XL", "3XL"];
 const NUMERI_CALOTTA = Array.from({ length: 15 }, (_, i) => i + 1);
@@ -28,7 +30,8 @@ export default function ProdottoCard({
   onAggiungi,
   listaAtleti = [],
   settoreUtente = 'pallanuoto',
-  onZoomFoto
+  onZoomFoto,
+  onApriGuidaTaglie
 }) {
   const listaTaglieDisponibili = useMemo(() => {
     return risolviTaglieProdotto(prodotto);
@@ -200,8 +203,10 @@ export default function ProdottoCard({
           >
             {prodotto.immagine_url ? (
               <img 
-                src={prodotto.immagine_url} 
+                src={ottimizzaImmagine(prodotto.immagine_url, 600)} 
                 alt={prodotto.nome} 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
@@ -262,9 +267,21 @@ export default function ProdottoCard({
         {/* Selezione Taglia */}
         {!isTagliaUnica && (
           <div>
-            <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block mb-1">
-              TAGLIA:
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
+                TAGLIA:
+              </label>
+              {onApriGuidaTaglie && (
+                <button
+                  type="button"
+                  onClick={() => onApriGuidaTaglie(prodotto.scala_taglie_id || null)}
+                  className="text-[10px] font-black text-[#002b80] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <FontAwesomeIcon icon={faRuler} className="text-[9px]" />
+                  <span>Guida taglie</span>
+                </button>
+              )}
+            </div>
             <select
               disabled={!haProfili}
               value={taglia}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { ottimizzaImmagine } from '../utils/cloudinary';
 
 export default function LightboxModal({ src, alt, onClose }) {
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function LightboxModal({ src, alt, onClose }) {
           <FontAwesomeIcon icon={faXmark} />
         </button>
         <img 
-          src={src} 
+          src={ottimizzaImmagine(src, 1200)} 
           alt={alt || "Foto ingrandita"} 
           className="min-h-0 max-h-[calc(90dvh-4.5rem)] w-auto object-contain rounded-2xl"
         />

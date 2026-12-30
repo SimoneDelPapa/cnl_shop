@@ -33,6 +33,7 @@ import {
   faPaperPlane
 } from '@fortawesome/free-solid-svg-icons';
 import LightboxModal from './components/LightboxModal';
+import { ottimizzaImmagine } from './utils/cloudinary';
 
 export default function Auth({ onLoginSuccess, externalError, onClearExternalError, onSettoreChange }) {
   const [isRegistrazione, setIsRegistrazione] = useState(false);
@@ -550,8 +551,10 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
               >
                 {prodottoAttivo.immagine_url ? (
                   <img 
-                    src={prodottoAttivo.immagine_url} 
+                    src={ottimizzaImmagine(prodottoAttivo.immagine_url, 700)} 
                     alt={prodottoAttivo.nome}
+                    loading="eager"
+                    decoding="async"
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
