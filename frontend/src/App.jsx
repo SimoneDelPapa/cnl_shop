@@ -1,8 +1,7 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import Auth from './Auth';
 import Navbar from './components/Navbar';
 import NegozioUtente from './components/NegozioUtente';
-import PannelloAdmin from './components/PannelloAdmin';
 import { 
   getOpzioniScaleSettore, 
   getTaglieByScalaId,
@@ -22,7 +21,13 @@ import ModalGuidaPrimoAccesso from './components/ModalGuidaPrimoAccesso';
 import CustomModal from './components/CustomModal';
 import BannerNotifiche from './components/BannerNotifiche';
 import ToastNotification from './components/ToastNotification';
-import XLSX from 'xlsx-js-style';
+
+const PannelloAdmin = lazy(() => import('./components/PannelloAdmin'));
+
+const loadXlsx = async () => {
+  const mod = await import('xlsx-js-style');
+  return mod.default || mod;
+};
 
 import { auth, db } from './firebase';
 import { onAuthStateChanged, signOut, deleteUser } from 'firebase/auth';
@@ -952,7 +957,7 @@ export default function App() {
   }, [carrello, totaleCarrello, utenteLoggato, settoreAttivo, chiediConferma, mostraMessaggio]);
 
   // EXCEL EXPORT BASATO SU SCALE DI TAGLIE.JS
-  const generaFileXlsx = useCallback((ordiniDaElaborare) => {
+  const generaFileXlsx = useCallback(async (ordiniDaElaborare) => {
     const tuttiArticoli = [];
     ordiniDaElaborare.forEach(ord => {
       if (ord.articoli && ord.articoli.length > 0) {
@@ -974,6 +979,7 @@ export default function App() {
 
     const isNuoto = settoreAttivo === 'nuoto';
     const nomeSettoreTitolo = isNuoto ? 'NUOTO' : 'PALLANUOTO';
+    const XLSX = await loadXlsx();
     const wb = XLSX.utils.book_new();
 
     const sequenzaCanonicaTaglie = Array.from(new Set([
@@ -1222,7 +1228,7 @@ export default function App() {
     ];
     XLSX.utils.book_append_sheet(wb, ws2, "Personalizzazioni");
 
-    return wb;
+    return { wb, XLSX };
   }, [settoreAttivo]);
 
   const mandaInLavorazioneConEmail = useCallback(async (ordiniSelezionati) => {
@@ -1244,7 +1250,7 @@ export default function App() {
       });
       await batch.commit();
 
-      const wb = generaFileXlsx(daAggiornare);
+      const { wb, XLSX } = await generaFileXlsx(daAggiornare);
       const nomeFile = `ORDINE_${settoreAttivo.toUpperCase()}_LUCCA.xlsx`;
       XLSX.writeFile(wb, nomeFile);
 
@@ -1363,10 +1369,10 @@ ASD Circolo Nuoto Lucca`
     }
   }, [ordiniAttiviAdmin, settoreAttivo, mostraMessaggio]);
 
-  const esportaCsvAdmin = useCallback(() => {
+  const esportaCsvAdmin = useCallback(async () => {
     try {
       if (ordiniAttiviAdmin.length === 0) return;
-      const wb = generaFileXlsx(ordiniAttiviAdmin);
+      const { wb, XLSX } = await generaFileXlsx(ordiniAttiviAdmin);
       XLSX.writeFile(wb, `ORDINE_${settoreAttivo.toUpperCase()}_LUCCA.xlsx`);
       mostraMessaggio("Esportato", "File scaricato con successo.", "success");
     } catch (err) {
@@ -1415,7 +1421,7 @@ ASD Circolo Nuoto Lucca`
     }
   }, [ordiniAttiviAdmin, settoreAttivo, mostraMessaggio]);
 
-  const esportaArchivioXlsxAdmin = useCallback((archivioDoc) => {
+  const esportaArchivioXlsxAdmin = useCallback(async (archivioDoc) => {
     if (!archivioDoc) return;
     const idsSet = new Set(archivioDoc.ordini_ids || []);
     const ordiniDelLotto = tuttiGliOrdiniAdmin.filter(
@@ -1428,7 +1434,7 @@ ASD Circolo Nuoto Lucca`
     }
 
     try {
-      const wb = generaFileXlsx(ordiniDelLotto);
+      const { wb, XLSX } = await generaFileXlsx(ordiniDelLotto);
       const nomeSanitizzato = archivioDoc.titolo.replace(/[^a-zA-Z0-9_-]/g, '_');
       XLSX.writeFile(wb, `ARCHIVIO_${nomeSanitizzato}_${settoreAttivo.toUpperCase()}.xlsx`);
       mostraMessaggio("Esportato", `Excel "${archivioDoc.titolo}" scaricato.`, "success");
@@ -2392,58 +2398,67 @@ Circolo Nuoto Lucca`
             />
           </>
         ) : (
-          <PannelloAdmin 
-            adminTab={adminTab}
-            statistiche={statisticheAdmin}
-            ricerca={ricercaAdmin}
-            onSetRicerca={setRicercaAdmin}
-            filtroStato={filtroStatoAdmin}
-            onSetFiltroStato={setFiltroStatoAdmin}
-            ordiniRaggruppati={ordiniAdminRaggruppatiPerUtente}
-            tuttiGliOrdini={ordiniAttiviAdmin}
-            archivioOrdini={archivioOrdiniAdmin}
-            tuttiGliUtenti={tuttiGliUtenti}
-            ordiniInAttesaCount={ordiniInAttesaCount}
-            invioProduzioneInCorso={invioProduzioneInCorso}
-            onInviaProduzione={mandaInLavorazioneConEmail}
-            onImpostaProntiRitiro={impostaProntiRitiroAdmin}
-            onEsportaCsv={esportaCsvAdmin}
-            onArchiviaOrdineCorrente={archiviaOrdineCorrenteAdmin}
-            onEsportaArchivioXlsx={esportaArchivioXlsxAdmin}
-            onAggiornaOrdine={handleAggiornaStatoOrdineAdmin}
-            onToggleCompletatoArticolo={handleToggleCompletatoArticolo}
-            onApriModificaOrdine={setOrdineInModifica}
-            onAnnullaOrdine={handleRichiestaAnnullaOrdine}
-            onCancellaArticolo={handleRichiestaCancellaArticolo}
-            onInviaSollecitoMassivo={inviaSollecitoMassivo}
-            onInviaSollecitoSingolo={inviaSollecitoSingolo}
-            nuovoProd={nuovoProd}
-            onSetNuovoProd={setNuovoProd}
-            fileInputRef={fileInputRef}
-            anteprimaImmagine={anteprimaImmagine}
-            fileImmagine={fileImmagine}
-            onFileChange={handleFileChange}
-            onRimuoviFile={rimuoviFileSelezionato}
-            uploadingImage={uploadingImage}
-            onCreaProdotto={creaProdottoAdmin}
-            prodotti={prodotti}
-            onEliminaProdotto={eliminaProdottoAdmin}
-            onModificaProdotto={modificaProdottoAdmin}
-            onToggleVisibilitaProdotto={toggleVisibilitaProdottoAdmin}
-            settoreUtente={settoreAttivo}
-            categorieSettore={categorieCorrenti}
-            onZoomFoto={(src, alt) => setZoomImage({ src, alt })}
-            onCreaOrdinePerUtente={handleCreaOrdineAdminPerUtente}
-            onModificaProfiloUtente={handleModificaProfiloDaAdmin}
-            onAggiungiProfiloUtente={handleAggiungiProfiloDaAdmin}
-            onEliminaProfiloUtente={handleEliminaProfiloDaAdmin}
-            onEliminaAccountUtente={handleEliminaAccountDaAdmin}
-            onModificaAccountUtente={handleModificaAccountDaAdmin}
-            onRimuoviCapoCarrelloUtente={handleRimuoviDalCarrelloUtenteDaAdmin}
-            onModificaCapoCarrelloUtente={handleAggiornaCapoCarrelloUtenteDaAdmin}
-            mostraMessaggio={mostraMessaggio}
-            chiediConferma={chiediConferma}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[50dvh] flex flex-col items-center justify-center">
+                <div className="w-9 h-9 rounded-full border-3 border-[#002b80] border-t-transparent animate-spin mb-3"></div>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Caricamento pannello admin...</span>
+              </div>
+            }
+          >
+            <PannelloAdmin 
+              adminTab={adminTab}
+              statistiche={statisticheAdmin}
+              ricerca={ricercaAdmin}
+              onSetRicerca={setRicercaAdmin}
+              filtroStato={filtroStatoAdmin}
+              onSetFiltroStato={setFiltroStatoAdmin}
+              ordiniRaggruppati={ordiniAdminRaggruppatiPerUtente}
+              tuttiGliOrdini={ordiniAttiviAdmin}
+              archivioOrdini={archivioOrdiniAdmin}
+              tuttiGliUtenti={tuttiGliUtenti}
+              ordiniInAttesaCount={ordiniInAttesaCount}
+              invioProduzioneInCorso={invioProduzioneInCorso}
+              onInviaProduzione={mandaInLavorazioneConEmail}
+              onImpostaProntiRitiro={impostaProntiRitiroAdmin}
+              onEsportaCsv={esportaCsvAdmin}
+              onArchiviaOrdineCorrente={archiviaOrdineCorrenteAdmin}
+              onEsportaArchivioXlsx={esportaArchivioXlsxAdmin}
+              onAggiornaOrdine={handleAggiornaStatoOrdineAdmin}
+              onToggleCompletatoArticolo={handleToggleCompletatoArticolo}
+              onApriModificaOrdine={setOrdineInModifica}
+              onAnnullaOrdine={handleRichiestaAnnullaOrdine}
+              onCancellaArticolo={handleRichiestaCancellaArticolo}
+              onInviaSollecitoMassivo={inviaSollecitoMassivo}
+              onInviaSollecitoSingolo={inviaSollecitoSingolo}
+              nuovoProd={nuovoProd}
+              onSetNuovoProd={setNuovoProd}
+              fileInputRef={fileInputRef}
+              anteprimaImmagine={anteprimaImmagine}
+              fileImmagine={fileImmagine}
+              onFileChange={handleFileChange}
+              onRimuoviFile={rimuoviFileSelezionato}
+              uploadingImage={uploadingImage}
+              onCreaProdotto={creaProdottoAdmin}
+              prodotti={prodotti}
+              onEliminaProdotto={eliminaProdottoAdmin}
+              onModificaProdotto={modificaProdottoAdmin}
+              onToggleVisibilitaProdotto={toggleVisibilitaProdottoAdmin}
+              settoreUtente={settoreAttivo}
+              categorieSettore={categorieCorrenti}
+              onZoomFoto={(src, alt) => setZoomImage({ src, alt })}
+              onCreaOrdinePerUtente={handleCreaOrdineAdminPerUtente}
+              onModificaProfiloUtente={handleModificaProfiloDaAdmin}
+              onAggiungiProfiloUtente={handleAggiungiProfiloDaAdmin}
+              onEliminaProfiloUtente={handleEliminaProfiloDaAdmin}
+              onEliminaAccountUtente={handleEliminaAccountDaAdmin}
+              onModificaAccountUtente={handleModificaAccountDaAdmin}
+              onRimuoviCapoCarrelloUtente={handleRimuoviDalCarrelloUtenteDaAdmin}
+              onModificaCapoCarrelloUtente={handleAggiornaCapoCarrelloUtenteDaAdmin}
+              mostraMessaggio={mostraMessaggio}
+              chiediConferma={chiediConferma}
+            />
+          </Suspense>
         )}
       </main>
     </div>

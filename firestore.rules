@@ -33,25 +33,28 @@ service cloud.firestore {
       // Lettura singolo doc o lista: solo il proprietario o lo staff/superadmin
       allow get, list: if isSignedIn() && (request.auth.uid == userId || isAnyStaff());
 
-      // Registrazione: crea il proprio documento solo con isAdmin == 'no'
+      // Registrazione: crea il proprio documento solo con isAdmin == 'no' e senza flag admin legacy
       allow create: if isSignedIn()
         && request.auth.uid == userId
-        && request.resource.data.get('isAdmin', 'no') == 'no';
+        && request.resource.data.get('isAdmin', 'no') == 'no'
+        && request.resource.data.get('is_admin', false) == false
+        && request.resource.data.get('email', '').lower() == request.auth.token.email.lower();
 
       // Aggiornamento:
-      // - Utente normale: può aggiornare il proprio documento senza cambiare isAdmin o email
-      // - Staff / SuperAdmin: può aggiornare profili atleti e carrelli
+      // - Utente normale o staff di settore: non possono mai cambiare isAdmin, is_admin o email
+      // - SuperAdmin: accesso completo
       allow update: if isSignedIn() && (
         (
-          request.auth.uid == userId
+          (request.auth.uid == userId || isAnyStaff())
           && request.resource.data.get('isAdmin', 'no') == resource.data.get('isAdmin', 'no')
+          && request.resource.data.get('is_admin', false) == resource.data.get('is_admin', false)
           && request.resource.data.get('email', '') == resource.data.get('email', '')
         )
-        || isAnyStaff()
+        || isSuperAdmin()
       );
 
-      // Eliminazione: solo il proprietario o staff/superadmin
-      allow delete: if isSignedIn() && (request.auth.uid == userId || isAnyStaff());
+      // Eliminazione: solo il proprietario o superadmin
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
 
       // Sotto-collezione notifiche
       match /notifiche/{notifId} {
@@ -70,6 +73,7 @@ service cloud.firestore {
         && request.resource.data.get('prezzo', 0) >= 0;
       allow update: if isSignedIn()
         && isAdminForSettore(resource.data.get('disciplina', ''))
+        && isAdminForSettore(request.resource.data.get('disciplina', ''))
         && request.resource.data.get('prezzo', 0) >= 0;
       allow delete: if isSignedIn()
         && isAdminForSettore(resource.data.get('disciplina', ''));
@@ -99,6 +103,9 @@ service cloud.firestore {
         isAdminForSettore(resource.data.get('disciplina', ''))
         || (
           resource.data.get('utente_id', '') == request.auth.uid
+          && request.resource.data.get('utente_id', '') == resource.data.get('utente_id', '')
+          && request.resource.data.get('email_acquirente', '') == resource.data.get('email_acquirente', '')
+          && request.resource.data.get('disciplina', '') == resource.data.get('disciplina', '')
           && resource.data.get('stato_pagamento', '') == 'In attesa'
           && request.resource.data.get('stato_pagamento', '') == 'In attesa'
           && request.resource.data.get('pagato', false) == resource.data.get('pagato', false)
@@ -108,7 +115,12 @@ service cloud.firestore {
       );
 
       allow delete: if isSignedIn() && (
-        (resource.data.get('utente_id', '') == request.auth.uid && resource.data.get('stato_pagamento', '') == 'In attesa')
+        (
+          resource.data.get('utente_id', '') == request.auth.uid
+          && resource.data.get('stato_pagamento', '') == 'In attesa'
+          && resource.data.get('pagato', false) == false
+          && resource.data.get('archiviato', false) == false
+        )
         || isAdminForSettore(resource.data.get('disciplina', ''))
       );
     }
