@@ -225,11 +225,11 @@ function ContenutoCreaOrdineAdmin({
         onClick={onClose}
       >
         <div 
-          className="relative w-full max-w-4xl h-[92dvh] sm:h-[88vh] bg-white rounded-3xl sm:rounded-[2.25rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden my-auto"
+          className="relative w-full max-w-4xl h-[92dvh] md:h-[88dvh] bg-white rounded-3xl sm:rounded-[2.25rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden my-auto"
           onClick={e => e.stopPropagation()}
         >
           {/* TESTATA */}
-          <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
+          <div className="p-3.5 md:p-6 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-base sm:text-lg shadow-inner shrink-0">
                 <FontAwesomeIcon icon={faCartPlus} />

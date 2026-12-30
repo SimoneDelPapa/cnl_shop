@@ -20,7 +20,7 @@ export default function LightboxModal({ src, alt, onClose }) {
       onClick={onClose}
     >
       <div 
-        className="relative max-w-3xl max-h-[85vh] bg-white rounded-3xl p-4 shadow-2xl border border-slate-200 flex flex-col items-center animate-in zoom-in-95 duration-150"
+        className="relative max-w-3xl max-h-[90dvh] bg-white rounded-3xl p-4 shadow-2xl border border-slate-200 flex flex-col items-center animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -33,10 +33,10 @@ export default function LightboxModal({ src, alt, onClose }) {
         <img 
           src={src} 
           alt={alt || "Foto ingrandita"} 
-          className="max-h-[75vh] w-auto object-contain rounded-2xl"
+          className="min-h-0 max-h-[calc(90dvh-4.5rem)] w-auto object-contain rounded-2xl"
         />
         {alt && (
-          <p className="mt-3 text-sm font-black text-slate-800 text-center truncate max-w-md">
+          <p className="mt-3 text-sm font-black text-slate-800 text-center truncate max-w-md shrink-0">
             {alt}
           </p>
         )}

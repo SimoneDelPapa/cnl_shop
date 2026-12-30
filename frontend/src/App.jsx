@@ -2265,10 +2265,10 @@ Circolo Nuoto Lucca`
           onClick={() => setMostraModalSuccessoOrdine(false)}
         >
           <div 
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl space-y-4 my-auto border border-slate-200"
+            className="relative w-full max-w-md bg-white rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto border border-slate-200 max-h-[90dvh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shadow-2xs">
                   <FontAwesomeIcon icon={faCircleCheck} />
@@ -2284,7 +2284,7 @@ Circolo Nuoto Lucca`
               </button>
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+            <div className="space-y-3 text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed flex-1 overflow-y-auto pr-1">
               <p>Il tuo ordine è stato confermato e inviato correttamente al sistema.</p>
               <p>Adesso puoi procedere con il pagamento in qualsiasi momento cliccando sul tasto apposito <strong>"Da saldare: €..."</strong> presente nella barra superiore dell'applicazione.</p>
               <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl text-[#002b80] text-xs font-bold leading-relaxed">
@@ -2292,7 +2292,7 @@ Circolo Nuoto Lucca`
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-slate-100 shrink-0">
               <button
                 type="button"
                 onClick={() => setMostraModalSuccessoOrdine(false)}
@@ -2359,7 +2359,7 @@ Circolo Nuoto Lucca`
         onLogout={handleLogout}
       />
 
-      <main className="max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-[calc(4.25rem+env(safe-area-inset-top,0px))] sm:pt-24 pb-8 flex-1">
+      <main className="max-w-7xl w-full mx-auto pl-[max(0.875rem,env(safe-area-inset-left,0px))] pr-[max(0.875rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:pl-[max(2rem,env(safe-area-inset-left,0px))] lg:pr-[max(2rem,env(safe-area-inset-right,0px))] pt-[calc(4.25rem+env(safe-area-inset-top,0px))] sm:pt-[calc(5.5rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] flex-1">
         {!isUserAdminNelSettore ? (
           <>
             <BannerNotifiche 

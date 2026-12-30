@@ -151,11 +151,11 @@ export default function ModalCarrello({
         onClick={onClose}
       >
         <div 
-          className="relative w-full max-w-4xl h-[94dvh] sm:h-[88vh] bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+          className="relative w-full max-w-4xl h-[94dvh] md:h-[88dvh] bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
           onClick={e => e.stopPropagation()}
         >
           {/* TESTATA MODALE */}
-          <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+          <div className="p-3.5 md:p-6 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-[#002b80] flex items-center justify-center text-lg sm:text-xl shadow-inner shrink-0">
                 <FontAwesomeIcon icon={faCartShopping} />
@@ -282,7 +282,7 @@ export default function ModalCarrello({
 
           {/* PIÈ DI PAGINA CHECKOUT */}
           {carrello.length > 0 && (
-            <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex flex-col gap-3 shrink-0">
+            <div className="p-3.5 md:p-6 bg-slate-50 border-t border-slate-100 flex flex-col gap-2.5 md:gap-3 shrink-0">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                   Totale Ordine ({carrello.length} {carrello.length === 1 ? 'capo' : 'capi'})

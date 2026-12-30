@@ -31,7 +31,7 @@ export default function ToastNotification({ toast, onClose }) {
   return (
     <aside 
       aria-live="polite"
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-70 w-[calc(100%-2rem)] max-w-sm px-1 pointer-events-none select-none"
+      className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-70 w-[calc(100%-2rem)] max-w-sm px-1 pointer-events-none select-none"
     >
       <div 
         className={`pointer-events-auto bg-white/95 backdrop-blur-md border ${stile.border} shadow-xl rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200`}

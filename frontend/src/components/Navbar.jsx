@@ -34,7 +34,7 @@ export default function Navbar({
   const [mobileMenuAperto, setMobileMenuAperto] = useState(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs pt-[env(safe-area-inset-top,0px)]">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="h-16 sm:h-20 flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
           
@@ -217,7 +217,7 @@ export default function Navbar({
 
         {/* MENU A TENDINA MOBILE DA HAMBURGER */}
         {mobileMenuAperto && (
-          <div className="md:hidden py-3.5 border-t border-slate-100 flex flex-col gap-2 animate-in slide-in-from-top-1">
+          <div className="md:hidden py-3.5 border-t border-slate-100 flex flex-col gap-2 max-h-[calc(100dvh-4.5rem-env(safe-area-inset-top,0px))] overflow-y-auto animate-in slide-in-from-top-1">
             
             {/* SCHEDA PROFILO */}
             <div

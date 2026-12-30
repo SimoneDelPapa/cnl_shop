@@ -298,7 +298,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
   const prodottoAttivo = prodottiCarosello[indiceSicuro] || null;
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-[100dvh] lg:h-[100dvh] bg-white flex flex-col lg:grid lg:grid-cols-12 pt-[env(safe-area-inset-top,0.5rem)] lg:pt-0">
+    <div className="w-full max-w-full overflow-x-hidden min-h-[100dvh] lg:h-[100dvh] bg-white flex flex-col lg:grid lg:grid-cols-12 pt-[env(safe-area-inset-top,0.5rem)] lg:pt-0 pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
       
       {/* ZOOM LIGHTBOX */}
       {zoomImage && (
@@ -500,7 +500,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
       </div>
 
       {/* 2. SEZIONE VETRINA */}
-      <div className="w-full max-w-full lg:col-span-7 xl:col-span-8 bg-gradient-to-br from-[#00194a] via-[#002b80] to-[#0040b3] px-5 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 flex flex-col justify-between text-white relative lg:overflow-hidden box-border">
+      <div className="w-full max-w-full lg:col-span-7 xl:col-span-8 bg-gradient-to-br from-[#00194a] via-[#002b80] to-[#0040b3] px-5 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 flex flex-col justify-between text-white relative lg:overflow-y-auto box-border">
         
         {/* Selettore disciplina carosello */}
         <div className="w-full max-w-lg lg:max-w-xl xl:max-w-2xl mx-auto space-y-1.5 shrink-0">
