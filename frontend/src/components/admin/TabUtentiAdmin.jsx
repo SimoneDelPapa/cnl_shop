@@ -43,10 +43,10 @@ export default function TabUtentiAdmin({
           </div>
           <div>
             <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
-              Gestione Utenti & Profili
+              Utenti & Profili
             </h3>
             <p className="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-              Visualizza tutti gli account con profili registrati in {settoreUtente.toUpperCase()} ({accountFiltrati.length}) e i carrelli attivi
+              {accountFiltrati.length} account in {settoreUtente.toUpperCase()} e carrelli attivi
             </p>
           </div>
         </div>
@@ -57,7 +57,7 @@ export default function TabUtentiAdmin({
             type="text"
             value={ricercaUtentiTab}
             onChange={e => setRicercaUtentiTab(e.target.value)}
-            placeholder="Cerca per email, nominativo o atleta..."
+            placeholder="Cerca email, nome o atleta..."
             className="h-11 w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 text-xs sm:text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#002b80] transition-all"
           />
           {ricercaUtentiTab && (
@@ -75,7 +75,7 @@ export default function TabUtentiAdmin({
       {accountFiltrati.length === 0 ? (
         <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl shadow-xs">
           <p className="text-sm font-bold text-slate-400 italic">
-            Nessun account con profili in {settoreUtente.toUpperCase()} trovato per i criteri di ricerca impostati.
+            Nessun account trovato.
           </p>
         </div>
       ) : (
@@ -245,7 +245,7 @@ export default function TabUtentiAdmin({
                       </div>
 
                       {account.carrello.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">Il carrello di questo utente è vuoto.</p>
+                        <p className="text-xs text-slate-400 italic">Carrello vuoto.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {account.carrello.map((capo, cIdx) => {

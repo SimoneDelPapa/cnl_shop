@@ -200,10 +200,10 @@ export default function ModalModificaOrdine({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block leading-tight">
-                Modifica Ordine
+                Modifica
               </span>
               <h3 className="text-sm sm:text-base font-black text-slate-900 leading-snug">
-                Personalizzazioni e Taglie Capi
+                Dettagli Capo
               </h3>
             </div>
           </div>
@@ -230,14 +230,9 @@ export default function ModalModificaOrdine({
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
-                Profilo Assegnato
-              </label>
-              <span className="text-[10px] font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded">
-                Clicca per cambiare
-              </span>
-            </div>
+            <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block mb-1">
+              Profilo
+            </label>
             <select
               value={atletaSelezionato}
               onChange={e => setAtletaSelezionato(e.target.value)}
@@ -290,13 +285,13 @@ export default function ModalModificaOrdine({
           {(haNome || haNumero || haColore) && (
             <div className="pt-2 border-t border-slate-100 space-y-2.5">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
-                Personalizzazioni Articolo
+                Personalizzazioni
               </span>
 
               {haNome && (
                 <div>
                   <label className="text-[10px] font-semibold text-slate-500 block mb-1">
-                    Nome Stampa (Max 15 caratteri)
+                    Nome stampa (max 15)
                   </label>
                   <input
                     type="text"

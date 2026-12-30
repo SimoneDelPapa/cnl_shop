@@ -70,7 +70,7 @@ export default function TabCatalogoAdmin({
         <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-              Tipologia Articolo & Taglie
+              Scala Taglie
             </label>
             <span className="text-[10px] font-black uppercase text-[#002b80] bg-blue-50 px-2 py-0.5 rounded">
               {isNuoto ? "Nuoto" : "Pallanuoto"}
@@ -106,7 +106,7 @@ export default function TabCatalogoAdmin({
                 </select>
 
                 <p className="text-[11px] text-slate-400 font-semibold mt-1.5 px-0.5">
-                  Taglie disponibili: <strong className="text-slate-700">{getTaglieByScalaId(scalaCorrente).join(', ')}</strong>
+                  Taglie: <strong className="text-slate-700">{getTaglieByScalaId(scalaCorrente).join(', ')}</strong>
                 </p>
               </div>
             );
@@ -152,7 +152,7 @@ export default function TabCatalogoAdmin({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-              Personalizzazioni Abilitate
+              Personalizzazioni
             </label>
           </div>
 
@@ -267,7 +267,7 @@ export default function TabCatalogoAdmin({
 
         {prodotti.length === 0 ? (
           <div className="p-16 text-center bg-slate-50 rounded-2xl">
-            <p className="text-sm text-slate-400 font-bold">Nessun capo inserito finora nel catalogo.</p>
+            <p className="text-sm text-slate-400 font-bold">Catalogo vuoto.</p>
           </div>
         ) : (
           <div className="space-y-3">

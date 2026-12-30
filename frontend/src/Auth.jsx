@@ -141,7 +141,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
 
     // Validazione lunghezza password (8-16 caratteri)
     if (password.length < 8 || password.length > 16) {
-      setErroreLocale("La password deve contenere tra gli 8 e i 16 caratteri.");
+      setErroreLocale("La password deve avere tra 8 e 16 caratteri.");
       setLoading(false);
       return;
     }
@@ -149,7 +149,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
     try {
       if (isRegistrazione) {
         if (!nome.trim() || !cognome.trim()) {
-          setErroreLocale("Inserisci sia il nome che il cognome per intestare l'account.");
+          setErroreLocale("Inserisci nome e cognome.");
           setLoading(false);
           return;
         }
@@ -177,14 +177,14 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
 
         setIsRegistrazione(false);
         setPassword('');
-        setMessaggioInfo(`Abbiamo inviato un'email di conferma a ${email.trim()}. Controlla la posta in arrivo o la cartella Spam per confermare l'account.`);
+        setMessaggioInfo(`Email di conferma inviata a ${email.trim()}. Controlla anche lo Spam.`);
       } else {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
 
         // Controllo se l'email è stata verificata
         if (!cred.user.emailVerified) {
           await signOut(auth);
-          setErroreLocale("Email non ancora verificata. Controlla la posta in arrivo o la cartella Spam per confermare l'account.");
+          setErroreLocale("Email non verificata. Controlla posta in arrivo o Spam.");
           setMostraTastoReinviaVerifica(true);
           setLoading(false);
           return;
@@ -209,36 +209,36 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
 
       switch (err.code) {
         case 'auth/user-not-found':
-          setErroreLocale("Nessun account trovato con questa email. Registrati per iniziare.");
+          setErroreLocale("Account non trovato. Registrati per iniziare.");
           break;
         case 'auth/invalid-credential':
         case 'auth/wrong-password':
           setErroreLocale(
             isRegistrazione 
-              ? "Dati di registrazione non validi." 
-              : "Email o password non corrette, oppure l'account non esiste."
+              ? "Dati non validi." 
+              : "Email o password errate."
           );
           break;
         case 'auth/email-already-in-use':
-          setErroreLocale("Questa email risulta già registrata. Effettua l'accesso.");
+          setErroreLocale("Email già registrata. Accedi.");
           break;
         case 'auth/invalid-email':
-          setErroreLocale("Il formato dell'indirizzo email non è valido.");
+          setErroreLocale("Formato email non valido.");
           break;
         case 'auth/weak-password':
-          setErroreLocale("La password scelta è troppo debole. Inserisci tra 8 e 16 caratteri.");
+          setErroreLocale("Password troppo debole (8–16 caratteri).");
           break;
         case 'auth/too-many-requests':
-          setErroreLocale("Troppi tentativi consecutivi falliti. Riprova tra qualche minuto per sicurezza.");
+          setErroreLocale("Troppi tentativi. Riprova tra qualche minuto.");
           break;
         case 'auth/network-request-failed':
-          setErroreLocale("Problema di connessione a internet. Controlla la rete e riprova.");
+          setErroreLocale("Connessione assente. Controlla la rete.");
           break;
         case 'auth/user-disabled':
-          setErroreLocale("Questo account è stato disabilitato. Contatta l'amministrazione.");
+          setErroreLocale("Account disabilitato. Contatta lo staff.");
           break;
         default:
-          setErroreLocale("Si è verificato un errore durante l'operazione. Riprova più tardi.");
+          setErroreLocale("Errore imprevisto. Riprova.");
           break;
       }
     } finally {
@@ -248,7 +248,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
 
   const reinviaEmailVerifica = async () => {
     if (!email.trim() || !password) {
-      setErroreLocale("Inserisci email e password per poter reinviare l'email di verifica.");
+      setErroreLocale("Inserisci email e password per reinviare la verifica.");
       return;
     }
     setLoading(true);
@@ -256,11 +256,11 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       await sendEmailVerification(cred.user);
       await signOut(auth);
-      setMessaggioInfo(`Email di verifica inviata nuovamente a ${email.trim()}.`);
+      setMessaggioInfo(`Verifica inviata a ${email.trim()}.`);
       setErroreLocale('');
       setMostraTastoReinviaVerifica(false);
     } catch (err) {
-      setErroreLocale("Impossibile reinviare l'email: " + (err.message || "riprova più tardi."));
+      setErroreLocale("Invio fallito: " + (err.message || "riprova."));
     } finally {
       setLoading(false);
     }
@@ -269,7 +269,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
   const recuperaPassword = async () => {
     const emailPulita = email.trim().toLowerCase();
     if (!emailPulita) {
-      setErroreLocale("Inserisci l'email per reimpostare la password.");
+      setErroreLocale("Inserisci l'email per recuperare la password.");
       setMessaggioInfo('');
       return;
     }
@@ -280,14 +280,14 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
 
     try {
       await sendPasswordResetEmail(auth, emailPulita);
-      setMessaggioInfo("Email di ripristino inviata. Controlla anche nella cartella Spam.");
+      setMessaggioInfo("Email di reset inviata. Controlla anche lo Spam.");
     } catch (err) {
       if (err.code === 'auth/user-not-found') {
-        setErroreLocale("Nessun account collegato a questa email.");
+        setErroreLocale("Nessun account con questa email.");
       } else if (err.code === 'auth/invalid-email') {
         setErroreLocale("Formato email non valido.");
       } else {
-        setErroreLocale("Errore: " + (err.message || "impossibile inviare l'email."));
+        setErroreLocale("Errore: " + (err.message || "invio non riuscito."));
       }
     } finally {
       setLoading(false);
@@ -334,12 +334,12 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
         <div className="w-full max-w-sm sm:max-w-md mx-auto my-3 lg:my-auto space-y-3.5 box-border">
           <div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
-              {isRegistrazione ? "Crea il tuo profilo" : "Accedi al Portale"}
+              {isRegistrazione ? "Crea account" : "Accedi"}
             </h2>
             <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-1 leading-relaxed">
               {isRegistrazione 
-                ? "Un solo account per gestire le forniture di Nuoto e Pallanuoto con ritiro a bordo vasca."
-                : "Inserisci le tue credenziali per visualizzare il catalogo ed effettuare gli ordini."}
+                ? "Un unico account per Nuoto e Pallanuoto."
+                : "Accedi per vedere il catalogo e i tuoi ordini."}
             </p>
           </div>
 
@@ -474,14 +474,14 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
               disabled={loading}
               className="w-full h-11 bg-[#002b80] hover:bg-[#002060] active:scale-[0.99] disabled:opacity-50 text-white font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-1"
             >
-              <span>{loading ? "Elaborazione..." : (isRegistrazione ? "Registrati e Conferma Mail" : "Accedi")}</span>
+              <span>{loading ? "Attendi..." : (isRegistrazione ? "Registrati" : "Accedi")}</span>
               <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
             </button>
           </form>
 
           <div className="pt-1.5 text-center">
             <p className="text-xs text-slate-600 font-semibold">
-              {isRegistrazione ? "Hai già un profilo?" : "Non hai ancora un account?"}{" "}
+              {isRegistrazione ? "Hai già un account?" : "Nuovo utente?"}{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -492,7 +492,7 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
                 }}
                 className="font-black text-[#002b80] hover:underline cursor-pointer ml-1"
               >
-                {isRegistrazione ? "Accedi" : "Registrati qui"}
+                {isRegistrazione ? "Accedi" : "Registrati"}
               </button>
             </p>
           </div>

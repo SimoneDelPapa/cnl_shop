@@ -229,8 +229,8 @@ export default function ProdottoCard({
           </h3>
           <span className="text-xs font-semibold text-slate-400 block mt-0.5">
             {isTagliaUnica 
-              ? "Formato Taglia Unica" 
-              : `Disponibile (${listaTaglieDisponibili[0]} — ${listaTaglieDisponibili[listaTaglieDisponibili.length - 1]})`}
+              ? "Taglia Unica" 
+              : `Taglie ${listaTaglieDisponibili[0]} — ${listaTaglieDisponibili[listaTaglieDisponibili.length - 1]}`}
           </span>
         </div>
       </div>
@@ -241,7 +241,7 @@ export default function ProdottoCard({
         {/* ASSEGNA A PROFILO */}
         <div>
           <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block mb-1">
-            ASSEGNA A PROFILO:
+            PROFILO:
           </label>
           {haProfili ? (
             <select
@@ -258,7 +258,7 @@ export default function ProdottoCard({
           ) : (
             <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-900">
               <span className="text-[11px] font-bold leading-tight">
-                Crea prima un profilo nella barra in alto
+                Crea prima un profilo in alto
               </span>
             </div>
           )}
@@ -314,7 +314,7 @@ export default function ProdottoCard({
         {!isNuoto && (prodotto.personalizzabile_nome || prodotto.personalizzabile_numero || prodotto.personalizzabile_colore) && (
           <div className="space-y-2 pt-1 border-t border-slate-100">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
-              PERSONALIZZAZIONI CAPO
+              PERSONALIZZAZIONI
             </span>
 
             {/* Nome Stampato: evidenziazione gialla e shake al 1° tentativo */}
@@ -408,9 +408,9 @@ export default function ProdottoCard({
           <FontAwesomeIcon icon={!haProfili ? faLock : confermaSenzaPersonalizzazione ? faTriangleExclamation : faCartPlus} />
           <span>
             {!haProfili 
-              ? "Crea Profilo per Ordinare" 
+              ? "Crea un profilo" 
               : confermaSenzaPersonalizzazione 
-              ? "Conferma senza personalizzazione" 
+              ? "Conferma senza personalizz." 
               : "Aggiungi al Carrello"}
           </span>
         </button>

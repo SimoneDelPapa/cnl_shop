@@ -17,8 +17,8 @@ const OFFLINE_HTML = `<!doctype html>
   </head>
   <body>
     <div class="card">
-      <h1>Connessione assente</h1>
-      <p>CNL Shop richiede una connessione a Internet attiva per caricare catalogo e ordini aggiornati.</p>
+      <h1>Sei offline</h1>
+      <p>Connettiti a Internet per usare CNL Shop.</p>
       <button onclick="window.location.reload()">Riprova</button>
     </div>
   </body>

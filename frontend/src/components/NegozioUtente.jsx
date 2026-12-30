@@ -235,15 +235,15 @@ export default function NegozioUtente({
 
             {/* CONTENUTO SCORREVOLE */}
             <div className="space-y-3 text-sm text-slate-600 font-semibold leading-relaxed flex-1 overflow-y-auto pr-1">
-              <p>Stai accedendo al canale PayPal ufficiale per <strong>{settoreUtente.toUpperCase()}</strong>.</p>
+              <p>PayPal ufficiale <strong>{settoreUtente.toUpperCase()}</strong>.</p>
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex justify-between items-center text-sm">
-                <span className="font-bold text-amber-800">Da saldare:</span>
+                <span className="font-bold text-amber-800">Da saldare</span>
                 <span className="font-black text-amber-950 text-base tabular-nums">€{totaleDaSaldare.toFixed(2)}</span>
               </div>
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                    Causale consigliata
+                    Causale
                   </span>
                   <button
                     type="button"
@@ -374,19 +374,19 @@ export default function NegozioUtente({
 
           {prodottiVisibili.length === 0 ? (
             <div className="p-12 text-center bg-white border border-slate-200/90 rounded-3xl shadow-2xs">
-              <p className="text-sm font-bold text-slate-400">Nessun articolo a catalogo per {settoreUtente}.</p>
+              <p className="text-sm font-bold text-slate-400">Nessun articolo disponibile.</p>
             </div>
           ) : prodottiFiltrati.length === 0 ? (
             <div className="p-10 text-center bg-white border border-slate-200/90 rounded-3xl shadow-2xs space-y-2">
               <p className="text-sm font-bold text-slate-500">
-                Nessun articolo trovato per "{ricercaCatalogo}".
+                Nessun risultato per "{ricercaCatalogo}".
               </p>
               <button
                 type="button"
                 onClick={() => setRicercaCatalogo('')}
                 className="text-xs font-black text-[#002b80] hover:underline cursor-pointer"
               >
-                Mostra tutto il catalogo
+                Mostra tutti
               </button>
             </div>
           ) : (
@@ -422,7 +422,7 @@ export default function NegozioUtente({
           {ordiniPerAtleta.length === 0 ? (
             <div className="p-12 text-center bg-white border border-slate-200/90 rounded-3xl shadow-2xs space-y-3">
               <FontAwesomeIcon icon={faBoxOpen} className="text-slate-300 text-3xl" />
-              <p className="text-sm font-bold text-slate-500">Nessun capo richiesto per {settoreUtente}.</p>
+              <p className="text-sm font-bold text-slate-500">Nessun ordine in {settoreUtente}.</p>
             </div>
           ) : (
             ordiniPerAtleta.map(({ atleta, articoli }) => {
@@ -477,7 +477,7 @@ export default function NegozioUtente({
                           </span>
                         </div>
                         <span className="text-xs font-semibold text-slate-400 block mt-0.5">
-                          {isAperto ? "Clicca per comprimere" : "Clicca per vedere i capi"}
+                          {isAperto ? "Nascondi dettagli" : "Mostra capi"}
                         </span>
                       </div>
                     </div>

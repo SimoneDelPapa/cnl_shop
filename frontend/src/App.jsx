@@ -290,7 +290,7 @@ export default function App() {
     if (!utenteLoggato) return;
     try {
       await updateDoc(doc(db, "utenti", utenteLoggato.id), nuoviDati);
-      mostraMessaggio("Profilo Aggiornato", "I tuoi dati sono stati salvati.", "success");
+      mostraMessaggio("Profilo salvato", "Dati aggiornati.", "success");
     } catch (err) {
       mostraMessaggio("Errore: " + err.message, "error");
     }
@@ -321,8 +321,8 @@ export default function App() {
 
       if (capiNonSaldati > 0 || debitoTotale > 0) {
         mostraMessaggio(
-          "Cancellazione non consentita",
-          `Impossibile eliminare l'account: risultano ${capiNonSaldati} articoli non saldati per un totale di €${debitoTotale.toFixed(2)}.`,
+          "Eliminazione bloccata",
+          `${capiNonSaldati} articoli non saldati (€${debitoTotale.toFixed(2)}).`,
           "warning"
         );
         return;
@@ -337,32 +337,32 @@ export default function App() {
         const snapAdmin = await getDocs(qOrdiniAdminSettore);
         if (!snapAdmin.empty) {
           mostraMessaggio(
-            "Cancellazione Admin Negata",
-            `Impossibile eliminare l'account amministratore: risultano ${snapAdmin.size} ordini pendenti/in lavorazione nel settore ${utenteLoggato.isAdmin.toUpperCase()}.`,
+            "Eliminazione bloccata",
+            `${snapAdmin.size} ordini pendenti in ${utenteLoggato.isAdmin.toUpperCase()}.`,
             "warning"
           );
           return;
         }
       }
     } catch {
-      mostraMessaggio("Errore", "Impossibile verificare lo stato degli ordini. Riprova più tardi.", "error");
+      mostraMessaggio("Errore", "Verifica ordini non riuscita. Riprova.", "error");
       return;
     }
 
     chiediConferma(
-      "CANCELLAZIONE ACCOUNT",
-      "Confermi l'eliminazione definitiva del tuo account e di tutti i profili associati? Questa operazione è irreversibile.",
+      "Elimina Account",
+      "Eliminare definitivamente account e profili? Azione irreversibile.",
       async () => {
         try {
           const user = auth.currentUser;
           await deleteDoc(doc(db, "utenti", utenteLoggato.id));
           if (user) await deleteUser(user).catch(() => {});
-          mostraMessaggio("Account Eliminato", "L'account e tutti i dati associati sono stati rimossi.", "info");
+          mostraMessaggio("Account eliminato", "Tutti i dati sono stati rimossi.", "info");
         } catch (err) {
           mostraMessaggio("Errore: " + err.message, "error");
         }
       },
-      "Elimina Definitivamente"
+      "Elimina"
     );
   };
 
@@ -614,8 +614,8 @@ export default function App() {
 
     if (capiNelCarrello.length > 0) {
       mostraMessaggio(
-        "Capo nel Carrello", 
-        `Rimuovi prima dal carrello gli articoli di ${settoreAttivo.toUpperCase()} intestati a "${nomeVisualizzato}".`, 
+        "Capo nel carrello", 
+        `Rimuovi prima dal carrello i capi di "${nomeVisualizzato}".`, 
         "warning"
       );
       return;
@@ -647,8 +647,8 @@ export default function App() {
 
       if (haOrdiniAttivi) {
         mostraMessaggio(
-          "Eliminazione non consentita", 
-          `Impossibile eliminare "${nomeVisualizzato}": ci sono ${numeroCapiTrovati} capi ordinati a suo nome per ${settoreAttivo.toUpperCase()}. Elimina o annulla prima gli ordini pendenti.`, 
+          "Eliminazione bloccata", 
+          `"${nomeVisualizzato}" ha ${numeroCapiTrovati} capi ordinati in ${settoreAttivo.toUpperCase()}.`, 
           "warning"
         );
         return;
@@ -659,7 +659,7 @@ export default function App() {
 
     chiediConferma(
       "Elimina Profilo",
-      `Confermi l'eliminazione definitiva del profilo "${nomeVisualizzato}" dal settore ${settoreAttivo.toUpperCase()}?`,
+      `Eliminare "${nomeVisualizzato}" da ${settoreAttivo.toUpperCase()}?`,
       async () => {
         try {
           const userRef = doc(db, "utenti", utenteLoggato.id);
@@ -676,7 +676,7 @@ export default function App() {
           });
 
           await updateDoc(userRef, { [campoAtleti]: nuovaLista });
-          mostraMessaggio("Profilo Rimosso", `Il profilo di ${nomeVisualizzato} è stato rimosso da ${settoreAttivo.toUpperCase()}.`, "info");
+          mostraMessaggio("Profilo rimosso", `${nomeVisualizzato} eliminato.`, "info");
         } catch (err) {
           mostraMessaggio("Errore: " + err.message, "error");
         }
@@ -761,7 +761,7 @@ export default function App() {
         personalizzabile_colore: false
       });
       rimuoviFileSelezionato();
-      mostraMessaggio("Capo Creato", "Articolo pubblicato con successo nel catalogo.", "success");
+      mostraMessaggio("Capo creato", "Pubblicato nel catalogo.", "success");
     } catch (err) {
       mostraMessaggio("Errore: " + err.message, "error");
     } finally {
@@ -775,7 +775,7 @@ export default function App() {
         ...datiAggiornati,
         aggiornato_il: serverTimestamp()
       });
-      mostraMessaggio("Aggiornato", "Articolo modificato con successo.", "success");
+      mostraMessaggio("Aggiornato", "Articolo salvato.", "success");
     } catch (err) {
       mostraMessaggio("Errore: " + err.message, "error");
     }
@@ -1075,8 +1075,8 @@ ASD Circolo Nuoto Lucca`
       }
 
       mostraMessaggio(
-        "Pronti al Ritiro", 
-        `${daAggiornare.length} articoli impostati come pronti per la consegna e notifiche inviate.`, 
+        "Pronti al ritiro", 
+        `${daAggiornare.length} articoli pronti e notifiche inviate.`, 
         "success"
       );
     } catch (error) {
@@ -1130,7 +1130,7 @@ ASD Circolo Nuoto Lucca`
       });
 
       await batch.commit();
-      mostraMessaggio("Ordine Archiviato", `"${nomeLotto}" salvato nello storico. Ora puoi iniziare un nuovo ordine.`, "success");
+      mostraMessaggio("Ordine archiviato", `"${nomeLotto}" salvato nello storico.`, "success");
     } catch (err) {
       console.error("Errore archiviazione:", err);
       mostraMessaggio("Errore", "Impossibile archiviare l'ordine: " + err.message, "error");
@@ -1931,7 +1931,7 @@ Circolo Nuoto Lucca`
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
         <div className="w-10 h-10 rounded-full border-3 border-[#002b80] border-t-transparent animate-spin mb-3.5"></div>
-        <span className="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest">Caricamento in corso...</span>
+        <span className="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest">Caricamento...</span>
       </div>
     );
   }
@@ -1995,7 +1995,7 @@ Circolo Nuoto Lucca`
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shadow-2xs">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900">Ordine Confermatissimo!</h3>
+                <h3 className="text-base sm:text-lg font-black text-slate-900">Ordine Confermato!</h3>
               </div>
               <button 
                 type="button"
@@ -2007,10 +2007,9 @@ Circolo Nuoto Lucca`
             </div>
 
             <div className="space-y-3 text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed flex-1 overflow-y-auto pr-1">
-              <p>Il tuo ordine è stato confermato e inviato correttamente al sistema.</p>
-              <p>Adesso puoi procedere con il pagamento in qualsiasi momento cliccando sul tasto apposito <strong>"Da saldare: €..."</strong> presente nella barra superiore dell'applicazione.</p>
+              <p>Ordine inviato. Puoi saldarlo quando vuoi dal tasto <strong>"Da Saldare"</strong> in alto.</p>
               <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl text-[#002b80] text-xs font-bold leading-relaxed">
-                ℹ️ <strong>Nota bene:</strong> Gli articoli e le relative personalizzazioni possono essere modificati fintanto che lo stato degli articoli risulta in <strong>"In attesa"</strong>, anche nel caso in cui l'ordine risulti già saldato.
+                ℹ️ I capi restano modificabili finché sono in stato <strong>"In attesa"</strong>, anche se già saldati.
               </div>
             </div>
 
@@ -2020,7 +2019,7 @@ Circolo Nuoto Lucca`
                 onClick={() => setMostraModalSuccessoOrdine(false)}
                 className="w-full h-12 rounded-2xl text-sm font-black bg-[#002b80] hover:bg-[#002060] text-white flex items-center justify-center cursor-pointer shadow-xs transition-all active:scale-[0.99]"
               >
-                Ho capito, procedi
+                Chiudi
               </button>
             </div>
           </div>

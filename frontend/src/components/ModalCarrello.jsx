@@ -163,10 +163,10 @@ export default function ModalCarrello({
               </div>
               <div>
                 <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#002b80] block">
-                  Il Tuo Ordine
+                  Riepilogo
                 </span>
                 <h2 className="text-base sm:text-xl font-black text-slate-900 leading-tight">
-                  Carrello Forniture
+                  Carrello
                 </h2>
               </div>
             </div>
@@ -192,9 +192,9 @@ export default function ModalCarrello({
                 <div className="w-16 h-16 rounded-3xl bg-slate-50 border border-slate-200 text-slate-300 flex items-center justify-center text-2xl">
                   <FontAwesomeIcon icon={faShirt} />
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-800">Il tuo carrello è vuoto</h3>
+                <h3 className="text-base sm:text-lg font-black text-slate-800">Carrello vuoto</h3>
                 <p className="text-xs sm:text-sm font-semibold text-slate-400 max-w-xs">
-                  Seleziona i capi dal catalogo e abbinali ai tuoi profili per procedere.
+                  Aggiungi i capi dal catalogo per iniziare.
                 </p>
               </div>
             ) : (
@@ -228,7 +228,7 @@ export default function ModalCarrello({
                       </div>
 
                       <p className="text-xs font-bold text-slate-500">
-                        Assegnato a: <strong className="text-slate-900">{item.atleta}</strong>
+                        Profilo: <strong className="text-slate-900">{item.atleta}</strong>
                       </p>
 
                       {(item.nomePersonalizzato || item.numeroPersonalizzato || item.colorePersonalizzato) && (
@@ -418,7 +418,7 @@ export default function ModalCarrello({
                 itemInModifica.schedaCatalogo?.personalizzabile_colore) && (
                 <div className="pt-2 border-t border-slate-100 space-y-2.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                    Personalizzazioni Articolo
+                    Personalizzazioni
                   </span>
 
                   {itemInModifica.schedaCatalogo?.personalizzabile_nome && (

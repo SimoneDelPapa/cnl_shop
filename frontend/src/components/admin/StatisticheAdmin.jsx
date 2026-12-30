@@ -102,10 +102,10 @@ export default function StatisticheAdmin({
           </div>
           <div className="min-w-0">
             <h4 className="text-sm font-black text-slate-900 leading-tight">
-              Statistiche & Andamento ({settoreUtente.toUpperCase()})
+              Statistiche ({settoreUtente.toUpperCase()})
             </h4>
             <span className="text-xs font-semibold text-slate-400 block truncate">
-              {analisi.totaleCapiAttivi} capi attivi • {analisi.percSaldatoAttivo}% saldato • {archivioOrdini.length} lotti in archivio
+              {analisi.totaleCapiAttivi} capi • {analisi.percSaldatoAttivo}% saldato • {archivioOrdini.length} archivi
             </span>
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function StatisticheAdmin({
               </h5>
             </div>
             {analisi.topProdotti.length === 0 ? (
-              <p className="text-xs font-semibold text-slate-400 italic">Nessun dato disponibile.</p>
+              <p className="text-xs font-semibold text-slate-400 italic">Nessun dato.</p>
             ) : (
               <div className="space-y-2.5">
                 {analisi.topProdotti.map((p) => {
@@ -196,7 +196,7 @@ export default function StatisticheAdmin({
               </h5>
             </div>
             {analisi.topTaglie.length === 0 ? (
-              <p className="text-xs font-semibold text-slate-400 italic">Nessun dato disponibile.</p>
+              <p className="text-xs font-semibold text-slate-400 italic">Nessun dato.</p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {analisi.topTaglie.map((t) => {

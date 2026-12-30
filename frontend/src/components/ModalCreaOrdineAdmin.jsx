@@ -237,10 +237,10 @@ function ContenutoCreaOrdineAdmin({
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-indigo-700 block truncate">
-                  Creazione Ordine Delegata
+                  Ordine Delegato
                 </span>
                 <h3 className="text-sm sm:text-lg font-black text-slate-900 leading-tight truncate">
-                  Account: <span className="text-[#002b80]">{account.nomeCompleto}</span>{' '}
+                  <span className="text-[#002b80]">{account.nomeCompleto}</span>{' '}
                   <span className="text-xs font-semibold text-slate-400">({account.email})</span>
                 </h3>
               </div>
@@ -260,7 +260,7 @@ function ContenutoCreaOrdineAdmin({
             {prodottiAttivi.length === 0 ? (
               <div className="p-12 text-center bg-white border border-slate-200 rounded-3xl">
                 <p className="text-sm font-bold text-slate-400">
-                  Nessun articolo a catalogo per questo settore.
+                  Nessun articolo disponibile.
                 </p>
               </div>
             ) : (
@@ -520,7 +520,7 @@ function ContenutoCreaOrdineAdmin({
             <div className="flex-1 overflow-y-auto pr-1 space-y-2.5 custom-scrollbar">
               {carrelloDelegato.length === 0 ? (
                 <div className="p-10 text-center bg-slate-50 rounded-2xl">
-                  <p className="text-sm font-bold text-slate-400">Il carrello è vuoto.</p>
+                  <p className="text-sm font-bold text-slate-400">Carrello vuoto.</p>
                 </div>
               ) : (
                 carrelloDelegato.map(item => (

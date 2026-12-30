@@ -176,11 +176,11 @@ export default function BannerNotifiche({ notifiche = [], onConfermaPagamento })
 
             <div className="py-5 space-y-4 flex-1 overflow-y-auto">
               <p className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">
-                Stai accedendo al canale PayPal ufficiale per <strong className="text-slate-900 uppercase font-black">{notificaAperta.disciplina || 'PALLANUOTO'}</strong>.
+                PayPal ufficiale <strong className="text-slate-900 uppercase font-black">{notificaAperta.disciplina || 'PALLANUOTO'}</strong>.
               </p>
 
               <div className="p-4 bg-amber-50/80 border border-amber-200/90 rounded-2xl flex items-center justify-between">
-                <span className="text-xs font-black text-amber-900 uppercase tracking-wider">Da saldare:</span>
+                <span className="text-xs font-black text-amber-900 uppercase tracking-wider">Da saldare</span>
                 <span className="text-2xl font-black text-amber-950 tabular-nums">
                   €{Number(notificaAperta.totaleDovuto || 0).toFixed(2)}
                 </span>
@@ -189,7 +189,7 @@ export default function BannerNotifiche({ notifiche = [], onConfermaPagamento })
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                    Causale consigliata
+                    Causale
                   </span>
                   <button
                     type="button"
@@ -208,7 +208,7 @@ export default function BannerNotifiche({ notifiche = [], onConfermaPagamento })
                   CNL {(notificaAperta.disciplina || 'PALLANUOTO').toUpperCase()} - Saldo forniture
                 </p>
                 <p className="text-[11px] font-semibold text-slate-400">
-                  Aggiungi il nominativo dell'atleta nella causale del versamento.
+                  Indica il nome dell'atleta nella causale.
                 </p>
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function BannerNotifiche({ notifiche = [], onConfermaPagamento })
                 className="w-full h-12 bg-[#002b80] hover:bg-[#002060] active:scale-[0.98] text-white font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer text-center"
               >
                 <FontAwesomeIcon icon={faPaypal} className="text-base" />
-                <span>Procedi al Pagamento</span>
+                <span>Paga con PayPal</span>
               </button>
             </div>
           </div>

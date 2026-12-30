@@ -117,7 +117,7 @@ export default function GestioneAtleti({
           <div className="animate-in slide-in-from-top-1 duration-150">
             {atleti.length === 0 ? (
               <p className="text-xs font-bold text-slate-400 italic py-6 text-center">
-                Nessun profilo registrato. Clicca su "Nuovo" per inserire il primo atleta.
+                Nessun profilo. Tocca "Nuovo" per aggiungerne uno.
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -182,7 +182,7 @@ export default function GestioneAtleti({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5 shrink-0">
               <h4 className="text-base font-black text-slate-900 leading-tight">
-                {modalAtleta.isNuovo ? "Nuovo Profilo Atleta" : "Modifica Profilo"}
+                {modalAtleta.isNuovo ? "Nuovo Profilo" : "Modifica Profilo"}
               </h4>
               <button 
                 type="button"
@@ -224,7 +224,7 @@ export default function GestioneAtleti({
 
               <div>
                 <label className="text-[10px] font-black uppercase tracking-wider text-slate-600 block mb-1">
-                  Categoria / Squadra
+                  Categoria
                 </label>
                 <select 
                   value={categoria} 

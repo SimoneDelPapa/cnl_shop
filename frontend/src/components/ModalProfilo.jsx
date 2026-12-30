@@ -118,7 +118,7 @@ export default function ModalProfilo({
               <FontAwesomeIcon icon={faUser} />
             </div>
             <h3 className="text-base font-black text-slate-900 leading-tight">
-              Il Tuo Profilo
+              Profilo
             </h3>
           </div>
           <button 
@@ -154,10 +154,10 @@ export default function ModalProfilo({
               <FontAwesomeIcon icon={faBell} />
               <span>
                 {pushLoading
-                  ? 'Aggiornamento...'
+                  ? 'Attendi...'
                   : pushAttive
-                  ? 'Notifiche Push Attive (Disattiva)'
-                  : 'Attiva Notifiche Push'}
+                  ? 'Push attive (Disattiva)'
+                  : 'Attiva notifiche push'}
               </span>
             </button>
           </div>

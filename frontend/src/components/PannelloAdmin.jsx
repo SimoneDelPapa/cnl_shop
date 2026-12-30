@@ -1083,7 +1083,7 @@ export default function PannelloAdmin({
           {/* CONTATORE CLIENTI & ESPANSIONE SCHEDE */}
           {ordiniRaggruppatiFiltrati.length > 0 && (
             <div className="flex items-center justify-between text-xs sm:text-sm text-slate-500 px-2 font-bold">
-              <span>{ordiniRaggruppatiFiltrati.length} {ordiniRaggruppatiFiltrati.length === 1 ? 'account cliente registrato' : 'account clienti registrati'}</span>
+              <span>{ordiniRaggruppatiFiltrati.length} {ordiniRaggruppatiFiltrati.length === 1 ? 'cliente' : 'clienti'}</span>
               <button 
                 type="button" 
                 onClick={toggleTuttiOrdini} 

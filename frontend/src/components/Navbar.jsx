@@ -230,10 +230,10 @@ export default function Navbar({
                 </div>
                 <div className="min-w-0">
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                    Account Connesso
+                    Account
                   </span>
                   <h4 className="text-sm font-black text-slate-900 truncate">
-                    Il Tuo Profilo
+                    Profilo
                   </h4>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function Navbar({
                   }`}
                 >
                   <FontAwesomeIcon icon={faClipboardList} className="text-sm w-4" />
-                  <span>Registro Ordini</span>
+                  <span>Ordini</span>
                 </button>
 
                 <button
@@ -266,7 +266,7 @@ export default function Navbar({
                   }`}
                 >
                   <FontAwesomeIcon icon={faTags} className="text-sm w-4" />
-                  <span>Riepilogo Categorie</span>
+                  <span>Categorie</span>
                 </button>
 
                 {/* VOCE CATALOGO MOBILE */}
@@ -278,7 +278,7 @@ export default function Navbar({
                   }`}
                 >
                   <FontAwesomeIcon icon={faBoxesStacked} className="text-sm w-4" />
-                  <span>Gestione Catalogo</span>
+                  <span>Catalogo</span>
                 </button>
 
                 {/* VOCE UTENTE MOBILE (SOLO SUPERADMIN) */}
@@ -291,7 +291,7 @@ export default function Navbar({
                     }`}
                   >
                     <FontAwesomeIcon icon={faUser} className="text-sm w-4" />
-                    <span>Gestione Utenti & Profili</span>
+                    <span>Utenti</span>
                   </button>
                 )}
               </div>

@@ -35,10 +35,10 @@ export default function TabCategorieAdmin({
           </div>
           <div>
             <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
-              Riepilogo Categorie & Consegna Capi
+              Categorie & Consegne
             </h3>
             <p className="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-              Apri la categoria per vedere i profili e contrassegnare le consegne
+              Seleziona una categoria per gestire le consegne
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function TabCategorieAdmin({
       {datiCategorie.length === 0 ? (
         <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl shadow-xs">
           <p className="text-sm font-bold text-slate-400 italic">
-            {ricercaCategorie ? "Nessun risultato corrispondente al filtro inserito." : "Nessun capo ordinato registrato per le categorie attive."}
+            {ricercaCategorie ? "Nessun risultato." : "Nessun capo ordinato."}
           </p>
         </div>
       ) : (

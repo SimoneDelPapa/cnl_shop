@@ -69,7 +69,7 @@ export default function ModalGuidaTaglie({
                 {settoreUtente === 'nuoto' ? 'Settore Nuoto' : 'Settore Pallanuoto'}
               </span>
               <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
-                Guida alle Taglie & Misure (cm)
+                Guida Taglie
               </h3>
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function ModalGuidaTaglie({
           <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-2xl flex items-start gap-2.5 text-xs font-semibold text-[#002b80] leading-relaxed">
             <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
             <span>
-              Le misure sono indicative per abbigliamento e costumi tecnici da piscina. I costumi da pallanuoto e nuoto vestono aderenti: se sei a cavallo tra due taglie, scegli quella superiore per maggiore comfort o l'inferiore per vestibilità da gara.
+              Misure indicative. I costumi tecnici vestono aderenti: tra due taglie scegli la maggiore per comfort o la minore per vestibilità gara.
             </span>
           </div>
 
@@ -242,7 +242,7 @@ export default function ModalGuidaTaglie({
             onClick={onClose}
             className="w-full h-11 bg-[#002b80] hover:bg-[#002060] text-white font-black rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer"
           >
-            Ho capito
+            Chiudi
           </button>
         </div>
       </div>
