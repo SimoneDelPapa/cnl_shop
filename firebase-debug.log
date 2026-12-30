@@ -1,0 +1,76 @@
+[debug] [2026-12-30T14:35:03.723Z] ----------------------------------------------------------------------
+[debug] [2026-12-30T14:35:03.735Z] Command:       /usr/local/bin/node /usr/local/bin/firebase deploy --only hosting
+[debug] [2026-12-30T14:35:03.736Z] CLI Version:   15.29.0
+[debug] [2026-12-30T14:35:03.736Z] Platform:      darwin
+[debug] [2026-12-30T14:35:03.736Z] Node Version:  v24.14.0
+[debug] [2026-12-30T14:35:03.736Z] Detected Agent: antigravity
+[debug] [2026-12-30T14:35:03.736Z] Time:          Wed Dec 30 2026 15:35:03 GMT+0100 (Central European Standard Time)
+[debug] [2026-12-30T14:35:03.737Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-30T14:35:03.759Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-12-30T14:35:07.297Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-30T14:35:07.298Z] > authorizing via signed-in user (simonedelpapa99@gmail.com)
+[debug] [2026-12-30T14:35:07.298Z] [iam] checking project cnl-shop for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-30T14:35:07.299Z] Checked if tokens are valid: false, expires at: 1795115902809
+[debug] [2026-12-30T14:35:07.299Z] Checked if tokens are valid: false, expires at: 1795115902809
+[debug] [2026-12-30T14:35:07.299Z] > refreshing access token with scopes: []
+[debug] [2026-12-30T14:35:07.325Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-30T14:35:07.325Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-30T14:35:07.551Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2026-12-30T14:35:07.551Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-30T14:35:07.932Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/cnl-shop:testIamPermissions [none]
+[debug] [2026-12-30T14:35:07.933Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/cnl-shop:testIamPermissions  x-goog-user-project=cnl-shop
+[debug] [2026-12-30T14:35:07.933Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cnl-shop:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-30T14:35:07.940Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-12-30T14:35:07.941Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2026-12-30T14:35:09.258Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/cnl-shop:testIamPermissions 200
+[debug] [2026-12-30T14:35:09.258Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cnl-shop:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-30T14:35:09.258Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:09.258Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:09.258Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/cnl-shop [none]
+[debug] [2026-12-30T14:35:09.882Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/cnl-shop 200
+[debug] [2026-12-30T14:35:09.883Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/cnl-shop {"projectId":"cnl-shop","projectNumber":"867541408578","displayName":"CNL Shop","name":"projects/cnl-shop","resources":{"hostingSite":"cnl-shop"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_8feffcb8-e2d4-4ece-8c3a-1e07791efe64"}
+[info] 
+[info] === Deploying to 'cnl-shop'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2026-12-30T14:35:09.888Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:09.888Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:09.888Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/cnl-shop/sites/cnl-shop [none]
+[debug] [2026-12-30T14:35:11.100Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/cnl-shop/sites/cnl-shop 200
+[debug] [2026-12-30T14:35:11.100Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/cnl-shop/sites/cnl-shop {"name":"projects/cnl-shop/sites/cnl-shop","defaultUrl":"https://cnl-shop.web.app","appId":"1:867541408578:web:f637688315f6dfbb5206db","type":"DEFAULT_SITE"}
+[debug] [2026-12-30T14:35:11.103Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:11.103Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:11.104Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/cnl-shop/versions [none]
+[debug] [2026-12-30T14:35:11.104Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/cnl-shop/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-30T14:35:12.946Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/cnl-shop/versions 200
+[debug] [2026-12-30T14:35:12.946Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/cnl-shop/versions {"name":"projects/867541408578/sites/cnl-shop/versions/186f9e001b462cfe","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[cnl-shop]: beginning deploy... 
+[info] i  hosting[cnl-shop]: found 5 files in frontend/dist 
+[debug] [2026-12-30T14:35:12.972Z] [hosting] uploading with 200 concurrency
+[debug] [2026-12-30T14:35:13.052Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.053Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.054Z] [hosting] hash cache [ZnJvbnRlbmQvZGlzdA] stored for 5 files
+[debug] [2026-12-30T14:35:13.054Z] [hosting][hash queue][FINAL] {"max":74,"min":7,"avg":22.2,"active":0,"complete":5,"success":5,"errored":0,"retried":0,"total":5,"elapsed":79}
+[debug] [2026-12-30T14:35:13.054Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/867541408578/sites/cnl-shop/versions/186f9e001b462cfe:populateFiles [none]
+[debug] [2026-12-30T14:35:13.054Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/867541408578/sites/cnl-shop/versions/186f9e001b462cfe:populateFiles {"files":{"/manifest.json":"fb8623739509038fea7b1d6836f8bcd84ad9a871d43dd5b5d8903ea2bc1b5d3c","/index.html":"a8b738ebd2273f1d493f9a945259c51c17150174982b9ecd8168a0f2a601779d","/assets/index-CEDuv_LG.css":"6005c8640b44cbe391e41243050f4eec7c935348d72433759c0a3e5356da8afe","/cnl_shop.png":"cf376ecb9f72603fcf0d2552ecca8eabe14034006e087719c8fe4f817c4aa3ae","/assets/index-BbRWpXuW.js":"0d8f3c311c257756a75b2b09fbfa6bb9a1477accb21332c8a7f61f5c2b148090"}}
+[debug] [2026-12-30T14:35:13.831Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/867541408578/sites/cnl-shop/versions/186f9e001b462cfe:populateFiles 200
+[debug] [2026-12-30T14:35:13.831Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/867541408578/sites/cnl-shop/versions/186f9e001b462cfe:populateFiles {"uploadRequiredHashes":["fb8623739509038fea7b1d6836f8bcd84ad9a871d43dd5b5d8903ea2bc1b5d3c","a8b738ebd2273f1d493f9a945259c51c17150174982b9ecd8168a0f2a601779d","6005c8640b44cbe391e41243050f4eec7c935348d72433759c0a3e5356da8afe","0d8f3c311c257756a75b2b09fbfa6bb9a1477accb21332c8a7f61f5c2b148090"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files"}
+[debug] [2026-12-30T14:35:13.832Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.832Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.833Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.833Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.833Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.834Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.834Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.834Z] Checked if tokens are valid: true, expires at: 1798644906551
+[debug] [2026-12-30T14:35:13.834Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/fb8623739509038fea7b1d6836f8bcd84ad9a871d43dd5b5d8903ea2bc1b5d3c [none]
+[debug] [2026-12-30T14:35:13.835Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/fb8623739509038fea7b1d6836f8bcd84ad9a871d43dd5b5d8903ea2bc1b5d3c [stream]
+[debug] [2026-12-30T14:35:13.836Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/a8b738ebd2273f1d493f9a945259c51c17150174982b9ecd8168a0f2a601779d [none]
+[debug] [2026-12-30T14:35:13.836Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/a8b738ebd2273f1d493f9a945259c51c17150174982b9ecd8168a0f2a601779d [stream]
+[debug] [2026-12-30T14:35:13.837Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/6005c8640b44cbe391e41243050f4eec7c935348d72433759c0a3e5356da8afe [none]
+[debug] [2026-12-30T14:35:13.837Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/6005c8640b44cbe391e41243050f4eec7c935348d72433759c0a3e5356da8afe [stream]
+[debug] [2026-12-30T14:35:13.838Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/0d8f3c311c257756a75b2b09fbfa6bb9a1477accb21332c8a7f61f5c2b148090 [none]
+[debug] [2026-12-30T14:35:13.838Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/cnl-shop/versions/186f9e001b462cfe/files/0d8f3c311c257756a75b2b09fbfa6bb9a1477accb21332c8a7f61f5c2b148090 [stream]
+[debug] [2026-12-30T14:35:13.844Z] [hosting][populate queue][FINAL] {"max":782,"min":782,"avg":782,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":792}
+[debug] [2026-12-30T14:35:13.844Z] [hosting] uploads queued: 4
