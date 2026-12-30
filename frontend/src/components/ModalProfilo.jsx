@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark, faFloppyDisk, faTrashCan, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faXmark, faFloppyDisk, faTrashCan, faUser, faBell } from '@fortawesome/free-solid-svg-icons';
+import { isPushConfigurato, attivaNotifichePush, disattivaNotifichePush } from '../utils/pushNotifications';
 
 function FormDatiProfilo({ utente, onClose, onAggiornaProfilo }) {
   const [nome, setNome] = useState(utente?.nome || '');
@@ -81,6 +82,26 @@ export default function ModalProfilo({
   onAggiornaProfilo,
   onCancellaAccount
 }) {
+  const pushDisponibile = isPushConfigurato();
+  const [pushAttive, setPushAttive] = useState(() => Boolean(localStorage.getItem('cnl_fcm_token')));
+  const [pushLoading, setPushLoading] = useState(false);
+
+  const togglePush = async () => {
+    if (!utente?.id || pushLoading) return;
+    setPushLoading(true);
+    try {
+      if (pushAttive) {
+        await disattivaNotifichePush(utente.id);
+        setPushAttive(false);
+      } else {
+        const res = await attivaNotifichePush(utente.id);
+        if (res.ok) setPushAttive(true);
+      }
+    } finally {
+      setPushLoading(false);
+    }
+  };
+
   return (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150 overflow-y-auto"
@@ -116,6 +137,31 @@ export default function ModalProfilo({
           onClose={onClose}
           onAggiornaProfilo={onAggiornaProfilo}
         />
+
+        {/* NOTIFICHE PUSH (VISIBILE QUANDO VAPID KEY È CONFIGURATA) */}
+        {pushDisponibile && (
+          <div className="pt-3 mt-3 border-t border-slate-100 shrink-0">
+            <button
+              type="button"
+              disabled={pushLoading}
+              onClick={togglePush}
+              className={`w-full h-10 rounded-xl text-xs font-black border transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 ${
+                pushAttive
+                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                  : 'bg-blue-50 hover:bg-blue-100 text-[#002b80] border-blue-200'
+              }`}
+            >
+              <FontAwesomeIcon icon={faBell} />
+              <span>
+                {pushLoading
+                  ? 'Aggiornamento...'
+                  : pushAttive
+                  ? 'Notifiche Push Attive (Disattiva)'
+                  : 'Attiva Notifiche Push'}
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* PIEDINO FISSO */}
         <div className="pt-4 mt-4 border-t border-slate-100 shrink-0">

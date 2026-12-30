@@ -5,12 +5,8 @@ import {
   faFileExcel, 
   faPenToSquare, 
   faBan, 
-  faTrashCan, 
-  faCamera, 
   faXmark, 
   faCheck, 
-  faEye, 
-  faEyeSlash, 
   faClock, 
   faBell, 
   faChevronDown, 
@@ -18,18 +14,13 @@ import {
   faMagnifyingGlass, 
   faCoins, 
   faBoxesPacking, 
-  faLayerGroup, 
   faUser, 
   faStore, 
-  faCircleCheck, 
   faShirt, 
   faLock, 
   faSignature, 
   faHashtag, 
   faPalette,
-  faCartPlus,
-  faCartShopping,
-  faUsers,
   faUserPlus,
   faBoxArchive,
   faClockRotateLeft,
@@ -38,6 +29,10 @@ import {
 
 import { getOpzioniScaleSettore, getTaglieByScalaId } from '../utils/taglie';
 import ModalCreaOrdineAdmin from './ModalCreaOrdineAdmin';
+import StatisticheAdmin from './admin/StatisticheAdmin';
+import TabCategorieAdmin from './admin/TabCategorieAdmin';
+import TabCatalogoAdmin from './admin/TabCatalogoAdmin';
+import TabUtentiAdmin from './admin/TabUtentiAdmin';
 
 const NUMERI_CALOTTA = Array.from({ length: 15 }, (_, i) => i + 1);
 
@@ -934,6 +929,12 @@ export default function PannelloAdmin({
             </div>
           </div>
 
+          <StatisticheAdmin
+            tuttiGliOrdini={tuttiGliOrdini}
+            archivioOrdini={archivioOrdini}
+            settoreUtente={settoreUtente}
+          />
+
           {/* BARRA COMANDI, FILTRI & PULSANTI (GRIGLIA 2x3 MOBILE / EXPANDABLE DESKTOP) */}
           <div className="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col xl:flex-row gap-4 justify-between items-stretch xl:items-center">
             
@@ -1363,996 +1364,67 @@ export default function PannelloAdmin({
         </div>
       )}
 
-      {/* ========================================================
-          TAB 2: RIEPILOGO CATEGORIE (CON NOTIFICA AMBRA PRONTI AL RITIRO)
-         ======================================================== */}
       {adminTab === 'categorie' && (
-        <div className="space-y-6 animate-in fade-in duration-150">
-          
-          <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row justify-between md:items-center gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#002b80] flex items-center justify-center text-xl shadow-2xs shrink-0">
-                <FontAwesomeIcon icon={faLayerGroup} />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
-                  Riepilogo Categorie & Consegna Capi
-                </h3>
-                <p className="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-                  Apri la categoria per vedere i profili e contrassegnare le consegne
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <div className="relative flex-1 md:w-72">
-                <FontAwesomeIcon icon={faMagnifyingGlass} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" />
-                <input 
-                  type="text" 
-                  value={ricercaCategorie} 
-                  onChange={e => setRicercaCategorie(e.target.value)} 
-                  placeholder="Filtra categoria o atleta..." 
-                  className="h-11 w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 text-xs sm:text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#002b80] transition-all"
-                />
-                {ricercaCategorie && (
-                  <button
-                    type="button"
-                    onClick={() => setRicercaCategorie('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs"
-                  >
-                    <FontAwesomeIcon icon={faXmark} />
-                  </button>
-                )}
-              </div>
-
-              {datiCategorie.length > 0 && (
-                <button
-                  type="button"
-                  onClick={toggleTutteCategorie}
-                  className="h-11 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs whitespace-nowrap transition-colors cursor-pointer shrink-0"
-                >
-                  {tutteCategorieEspanse ? "Comprimi Categorie" : "Espandi Categorie"}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {datiCategorie.length === 0 ? (
-            <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl shadow-xs">
-              <p className="text-sm font-bold text-slate-400 italic">
-                {ricercaCategorie ? "Nessun risultato corrispondente al filtro inserito." : "Nessun capo ordinato registrato per le categorie attive."}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {datiCategorie.map(({ categoria, profili, totaleCapi, totaleConsegnati, totaleProntiRitiro }) => {
-                const isCatAperta = categorieEspanse.has(categoria) || Boolean(ricercaCategorie);
-                const haProntiCategoria = totaleProntiRitiro > 0;
-
-                return (
-                  <div 
-                    key={`cat-${categoria}`} 
-                    className={`bg-white border rounded-3xl overflow-hidden transition-all ${
-                      isCatAperta 
-                        ? 'border-slate-300 shadow-sm' 
-                        : 'border-slate-200/90 hover:border-slate-300 shadow-2xs'
-                    }`}
-                  >
-                    <div 
-                      onClick={() => toggleCategoriaEspansa(categoria)}
-                      className={`p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none transition-colors ${
-                        isCatAperta ? 'bg-slate-50/80 border-b border-slate-200/80' : 'hover:bg-slate-50/50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 transition-colors ${
-                          isCatAperta ? 'bg-[#002b80] text-white shadow-2xs' : 'bg-slate-100 text-slate-600'
-                        }`}>
-                          <FontAwesomeIcon icon={isCatAperta ? faChevronUp : faChevronDown} />
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap min-w-0">
-                          <span 
-                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                              haProntiCategoria ? 'bg-amber-500 animate-pulse ring-4 ring-amber-500/20' : 'bg-[#002b80]'
-                            }`}
-                            title={haProntiCategoria ? `${totaleProntiRitiro} capi pronti per il ritiro` : undefined}
-                          ></span>
-                          <h4 className="text-base sm:text-lg font-black text-slate-900 truncate">{categoria}</h4>
-                          <span className="text-xs font-bold text-slate-400">
-                            ({profili.length} {profili.length === 1 ? 'profilo' : 'profili'})
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs font-black text-slate-700 bg-white border border-slate-200 px-3 py-1 rounded-xl shadow-2xs">
-                          Consegnati: <strong className="text-emerald-700">{totaleConsegnati}</strong> / {totaleCapi}
-                        </span>
-                      </div>
-                    </div>
-
-                    {isCatAperta && (
-                      <div className="p-4 sm:p-6 space-y-3 bg-white animate-in slide-in-from-top-1 duration-150">
-                        {profili.map((profilo, pIdx) => {
-                          const chiaveProfilo = `${categoria}_${profilo.nomeCompleto}_${profilo.email}`;
-                          const isProfAperto = profiliCategoriaEspansi.has(chiaveProfilo) || Boolean(ricercaCategorie);
-                          const capiConsegnatiProfilo = profilo.articoli.filter(a => a.completato).length;
-                          const tuttiConsegnati = capiConsegnatiProfilo === profilo.articoli.length && profilo.articoli.length > 0;
-                          const prontiRitiroProfilo = profilo.articoli.filter(
-                            a => !a.completato && a.statoOrdine === 'Pronto per il ritiro'
-                          ).length;
-                          const haProntiProfilo = prontiRitiroProfilo > 0;
-
-                          return (
-                            <div 
-                              key={`prof-${categoria}-${pIdx}`} 
-                              className={`border rounded-2xl overflow-hidden transition-all ${
-                                isProfAperto 
-                                  ? 'bg-slate-50/70 border-slate-300 shadow-2xs' 
-                                  : 'bg-white hover:bg-slate-50/40 border-slate-200'
-                              }`}
-                            >
-                              <div 
-                                onClick={() => toggleProfiloCategoria(chiaveProfilo)}
-                                className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer select-none transition-colors"
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0 transition-colors ${
-                                    isProfAperto ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500'
-                                  }`}>
-                                    <FontAwesomeIcon icon={isProfAperto ? faChevronUp : faChevronDown} />
-                                  </div>
-
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      {haProntiProfilo && (
-                                        <span 
-                                          className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse ring-4 ring-amber-500/20 shrink-0"
-                                          title={`${prontiRitiroProfilo} ${prontiRitiroProfilo === 1 ? 'capo pronto' : 'capi pronti'} per il ritiro`}
-                                        ></span>
-                                      )}
-                                      <h5 className="text-sm sm:text-base font-black text-slate-900 leading-tight truncate">
-                                        {profilo.nomeCompleto}
-                                      </h5>
-                                    </div>
-                                    <span className="text-[11px] text-slate-400 font-semibold truncate block mt-0.5">
-                                      Acquirente: {profilo.acquirente}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <span className={`text-xs font-black px-2.5 py-0.5 rounded-lg border ${
-                                    tuttiConsegnati 
-                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
-                                      : 'bg-white text-slate-600 border-slate-200'
-                                  }`}>
-                                    {capiConsegnatiProfilo}/{profilo.articoli.length} capi
-                                  </span>
-                                </div>
-                              </div>
-
-                              {isProfAperto && (
-                                <div className="p-3 sm:p-4 pt-0 space-y-2.5 border-t border-slate-200/60 mt-1 animate-in slide-in-from-top-1 duration-150">
-                                  {profilo.articoli.map((art, aIdx) => {
-                                    const isConsegnato = Boolean(art.completato);
-                                    const statoReale = art.statoOrdine || "In attesa";
-                                    const isSaldato = Boolean(art.pagato);
-                                    const puoConsegnare = isConsegnato || (statoReale === "Pronto per il ritiro" && isSaldato);
-                                    const dataOraConsegna = formattaDataOraConsegna(art.consegnato_il || art.aggiornato_il);
-
-                                    return (
-                                      <div 
-                                        key={`cat-art-${aIdx}`}
-                                        className="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-2xs hover:border-slate-300 transition-all flex flex-col gap-3"
-                                      >
-                                        <div className="flex items-start gap-3 min-w-0">
-                                          {art.immagine_url ? (
-                                            <div 
-                                              onClick={() => onZoomFoto && onZoomFoto(art.immagine_url, art.nomeProdotto)}
-                                              className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 p-0.5 flex items-center justify-center shrink-0 cursor-zoom-in shadow-2xs"
-                                              title="Zoom"
-                                            >
-                                              <img src={art.immagine_url} alt="" className="w-full h-full object-contain" />
-                                            </div>
-                                          ) : (
-                                            <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center shrink-0 text-sm">
-                                              <FontAwesomeIcon icon={faShirt} />
-                                            </div>
-                                          )}
-
-                                          <div className="min-w-0 flex-1 space-y-1">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                              <span className="font-black text-slate-900 text-sm leading-tight">{art.nomeProdotto}</span>
-                                              <span className="text-[10px] font-black uppercase text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                                                Taglia: {art.taglia}
-                                              </span>
-                                            </div>
-
-                                            {(art.nomePersonalizzato || art.numeroPersonalizzato || art.colorePersonalizzato) && (
-                                              <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
-                                                {art.nomePersonalizzato && (
-                                                  <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                                                    "{art.nomePersonalizzato}"
-                                                  </span>
-                                                )}
-                                                {art.numeroPersonalizzato && (
-                                                  <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                                                    N° {art.numeroPersonalizzato}
-                                                  </span>
-                                                )}
-                                                {!isNuoto && art.colorePersonalizzato && (art.nomeProdotto || '').toLowerCase().includes('calotta') && (
-                                                  <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                                                    {art.colorePersonalizzato}
-                                                  </span>
-                                                )}
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-
-                                        <div className="pt-2 border-t border-slate-100/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                                          <div className="flex items-center gap-2 w-full sm:w-auto">
-                                            <span className={`flex-1 sm:flex-none justify-center h-8 px-2.5 text-[11px] font-black uppercase rounded-xl border flex items-center gap-1.5 whitespace-nowrap ${
-                                              statoReale === 'Completato'
-                                                ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                                                : statoReale === 'Pronto per il ritiro'
-                                                ? 'bg-amber-50 text-amber-900 border-amber-300'
-                                                : statoReale === 'In lavorazione'
-                                                ? 'bg-blue-50 text-[#002b80] border-blue-300'
-                                                : 'bg-slate-100 text-slate-700 border-slate-200'
-                                            }`}>
-                                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                                statoReale === 'Completato' ? 'bg-emerald-600' :
-                                                statoReale === 'Pronto per il ritiro' ? 'bg-amber-500' :
-                                                statoReale === 'In lavorazione' ? 'bg-[#002b80] animate-pulse' : 'bg-slate-400'
-                                              }`}></span>
-                                              <span className="truncate">{statoReale}</span>
-                                            </span>
-
-                                            <span className={`flex-1 sm:flex-none justify-center h-8 px-2.5 text-[11px] font-black rounded-xl border flex items-center whitespace-nowrap ${
-                                              isSaldato 
-                                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
-                                                : 'bg-amber-50 text-amber-900 border-amber-200'
-                                            }`}>
-                                              <span className="truncate">{isSaldato ? 'Saldato' : 'Non saldato'}</span>
-                                            </span>
-                                          </div>
-
-                                          <div className="flex flex-col items-stretch sm:items-end gap-1 w-full sm:w-auto shrink-0">
-                                            <button
-                                              type="button"
-                                              disabled={!puoConsegnare}
-                                              onClick={() => onToggleCompletatoArticolo(art.idOrdine, art.idUnivoco)}
-                                              className={`w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all whitespace-nowrap select-none ${
-                                                isConsegnato
-                                                  ? 'bg-emerald-600 text-white shadow-2xs hover:bg-emerald-700 active:scale-[0.99] cursor-pointer'
-                                                  : puoConsegnare
-                                                  ? 'bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs active:scale-[0.99] cursor-pointer'
-                                                  : 'bg-slate-100 text-slate-400 border border-slate-200 opacity-60 cursor-not-allowed'
-                                              }`}
-                                              title={
-                                                isConsegnato
-                                                  ? "Clicca per annullare la consegna e ripristinare 'Pronto per il ritiro'"
-                                                  : !isSaldato
-                                                  ? "Non consegnabile: l'articolo deve prima essere contrassegnato come saldato"
-                                                  : statoReale !== "Pronto per il ritiro"
-                                                  ? "Non consegnabile: l'articolo deve trovarsi nello stato 'Pronto per il ritiro'"
-                                                  : "Conferma consegna a bordo vasca"
-                                              }
-                                            >
-                                              <FontAwesomeIcon icon={!puoConsegnare ? faLock : faCircleCheck} className="text-xs shrink-0" />
-                                              <span>{isConsegnato ? "Consegnato" : "Consegna"}</span>
-                                            </button>
-
-                                            {isConsegnato && dataOraConsegna && (
-                                              <span className="text-[10px] font-bold text-emerald-800/90 tabular-nums text-center sm:text-right leading-tight">
-                                                Consegnato: {dataOraConsegna}
-                                              </span>
-                                            )}
-                                          </div>
-
-                                        </div>
-
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <TabCategorieAdmin
+          ricercaCategorie={ricercaCategorie}
+          setRicercaCategorie={setRicercaCategorie}
+          datiCategorie={datiCategorie}
+          tutteCategorieEspanse={tutteCategorieEspanse}
+          toggleTutteCategorie={toggleTutteCategorie}
+          categorieEspanse={categorieEspanse}
+          toggleCategoriaEspansa={toggleCategoriaEspansa}
+          profiliCategoriaEspansi={profiliCategoriaEspansi}
+          toggleProfiloCategoria={toggleProfiloCategoria}
+          formattaDataOraConsegna={formattaDataOraConsegna}
+          onZoomFoto={onZoomFoto}
+          isNuoto={isNuoto}
+          onToggleCompletatoArticolo={onToggleCompletatoArticolo}
+        />
       )}
 
-      {/* ========================================================
-          TAB 3: GESTIONE CATALOGO
-         ======================================================== */}
       {adminTab === 'catalogo' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-150">
-          
-          <div className="lg:col-span-1 bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs space-y-4">
-            <div className="border-b border-slate-100 pb-3.5 flex items-center justify-between">
-              <div>
-                <span className="text-xs font-black uppercase tracking-wider text-[#002b80] block">Aggiungi Capo</span>
-                <h3 className="text-base font-black text-slate-900">Nuovo Articolo</h3>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1.5 block">Nome</label>
-              <input 
-                type="text" 
-                value={nuovoProd.nome} 
-                onChange={e => onSetNuovoProd({...nuovoProd, nome: e.target.value})} 
-                placeholder="Es. Zaino Sociale CNL"
-                className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-bold text-slate-900 focus:outline-none focus:border-[#002b80]"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1.5 block">Prezzo (€)</label>
-              <input 
-                type="number" 
-                step="1" 
-                value={nuovoProd.prezzo} 
-                onChange={e => onSetNuovoProd({...nuovoProd, prezzo: e.target.value})} 
-                placeholder="0"
-                className="w-full h-12 bg-slate-50 border border-slate-200 rounded-xl px-4 text-base font-black tabular-nums text-[#002b80] focus:outline-none focus:border-[#002b80]"
-              />
-            </div>
-
-            {/* SELEZIONE SCALA TAGLIE PER TIPOLOGIA DI ARTICOLO */}
-            <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-                  Tipologia Articolo & Taglie
-                </label>
-                <span className="text-[10px] font-black uppercase text-[#002b80] bg-blue-50 px-2 py-0.5 rounded">
-                  {isNuoto ? "Nuoto" : "Pallanuoto"}
-                </span>
-              </div>
-
-              {(() => {
-                const scaleSettore = getOpzioniScaleSettore(settoreUtente);
-                const scalaCorrente = nuovoProd.scala_taglie_id || scaleSettore[0].id;
-
-                return (
-                  <div>
-                    <select
-                      value={scalaCorrente}
-                      onChange={(e) => {
-                        const sceltaId = e.target.value;
-                        const lista = getTaglieByScalaId(sceltaId);
-                        const isUnica = lista.length === 1 && lista[0] === "Taglia Unica";
-                        onSetNuovoProd({
-                          ...nuovoProd,
-                          scala_taglie_id: sceltaId,
-                          taglia_unica: isUnica,
-                          taglie_disponibili: lista
-                        });
-                      }}
-                      className="w-full h-11 bg-white border border-slate-200 hover:border-[#002b80] focus:border-[#002b80] rounded-xl px-3 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none transition-colors cursor-pointer"
-                    >
-                      {scaleSettore.map(scala => (
-                        <option key={scala.id} value={scala.id}>
-                          {scala.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <p className="text-[11px] text-slate-400 font-semibold mt-1.5 px-0.5">
-                      Taglie disponibili: <strong className="text-slate-700">{getTaglieByScalaId(scalaCorrente).join(', ')}</strong>
-                    </p>
-                  </div>
-                );
-              })()}
-            </div>
-
-            <div>
-              <label className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1.5 block">Immagine</label>
-              {anteprimaImmagine ? (
-                <div className="relative w-full h-36 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 p-2.5 flex items-center justify-center">
-                  <img src={anteprimaImmagine} alt="Anteprima" className="w-full h-full object-contain" />
-                  <button
-                    type="button"
-                    onClick={onRimuoviFile}
-                    className="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-slate-900 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer"
-                  >
-                    <FontAwesomeIcon icon={faXmark} />
-                  </button>
-                </div>
-              ) : (
-                <div 
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-32 rounded-2xl border border-dashed border-slate-300 hover:border-[#002b80] bg-slate-50 transition-colors flex flex-col items-center justify-center cursor-pointer p-2 text-slate-400 hover:text-[#002b80]"
-                >
-                  <FontAwesomeIcon icon={faCamera} className="text-2xl mb-1.5" />
-                  <span className="text-xs sm:text-sm font-bold text-slate-700">Carica foto</span>
-                </div>
-              )}
-
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={onFileChange} className="hidden" />
-
-              {!fileImmagine && (
-                <input 
-                  type="text" 
-                  value={nuovoProd.immagine_url} 
-                  onChange={e => onSetNuovoProd({...nuovoProd, immagine_url: e.target.value})} 
-                  placeholder="Oppure incolla URL..." 
-                  className="w-full mt-2.5 h-11 bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-[#002b80]"
-                />
-              )}
-            </div>
-
-            {/* PERSONALIZZAZIONI */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-                  Personalizzazioni Abilitate
-                </label>
-              </div>
-
-              {isNuoto ? (
-                <div
-                  onClick={() => onSetNuovoProd(prev => ({ ...prev, personalizzabile_nome: !prev.personalizzabile_nome }))}
-                  className={`w-full p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer select-none active:scale-[0.99] ${
-                    nuovoProd.personalizzabile_nome
-                      ? 'bg-blue-50/80 border-[#002b80] ring-1 ring-[#002b80]/20 shadow-xs'
-                      : 'bg-slate-50 hover:bg-slate-100/80 border-slate-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black shrink-0 transition-colors ${
-                      nuovoProd.personalizzabile_nome ? 'bg-[#002b80] text-white shadow-xs' : 'bg-slate-200 text-slate-500'
-                    }`}>
-                      <FontAwesomeIcon icon={faSignature} />
-                    </div>
-                    <div>
-                      <span className={`text-sm font-black block leading-tight ${
-                        nuovoProd.personalizzabile_nome ? 'text-[#002b80]' : 'text-slate-800'
-                      }`}>
-                        Nome
-                      </span>
-                      <span className="text-xs font-semibold text-slate-400 block mt-0.5">
-                        Maiuscolo
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className={`w-12 h-7 rounded-full p-1 transition-colors duration-200 ease-in-out shrink-0 ${
-                    nuovoProd.personalizzabile_nome ? 'bg-[#002b80]' : 'bg-slate-300'
-                  }`}>
-                    <div className={`w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform duration-200 ease-in-out ${
-                      nuovoProd.personalizzabile_nome ? 'translate-x-5' : 'translate-x-0'
-                    }`} />
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { key: 'personalizzabile_nome', titolo: 'Nome', desc: 'Maiuscolo', icon: faSignature },
-                    { key: 'personalizzabile_numero', titolo: 'Numero', desc: '1-15', icon: faHashtag },
-                    { key: 'personalizzabile_colore', titolo: 'Colore', desc: 'Calotta', icon: faPalette }
-                  ].map(({ key, titolo, desc, icon }) => {
-                    const attivo = Boolean(nuovoProd[key]);
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => onSetNuovoProd({ ...nuovoProd, [key]: !attivo })}
-                        className={`p-2.5 rounded-2xl border transition-all text-left flex flex-col justify-between gap-2.5 cursor-pointer select-none active:scale-[0.97] min-w-0 overflow-hidden ${
-                          attivo 
-                            ? 'bg-blue-50/80 border-[#002b80] ring-1 ring-[#002b80]/20 shadow-xs' 
-                            : 'bg-slate-50 hover:bg-slate-100/80 border-slate-200'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 transition-colors ${
-                            attivo ? 'bg-[#002b80] text-white' : 'bg-slate-200 text-slate-500'
-                          }`}>
-                            <FontAwesomeIcon icon={icon} />
-                          </div>
-                          <div className={`w-4 h-4 rounded-full border flex items-center justify-center text-[8px] shrink-0 transition-colors ${
-                            attivo ? 'bg-[#002b80] border-[#002b80] text-white' : 'border-slate-300 bg-white'
-                          }`}>
-                            {attivo && <FontAwesomeIcon icon={faCheck} />}
-                          </div>
-                        </div>
-                        <div className="min-w-0 w-full">
-                          <span className={`text-xs font-black block leading-tight truncate ${attivo ? 'text-[#002b80]' : 'text-slate-800'}`}>
-                            {titolo}
-                          </span>
-                          <span className="text-[9px] font-semibold text-slate-400 block mt-0.5 truncate">
-                            {desc}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <button 
-              onClick={onCreaProdotto} 
-              disabled={uploadingImage} 
-              className="w-full h-12 bg-[#002b80] hover:bg-[#002060] text-white font-black rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xs disabled:opacity-50 mt-2 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>{uploadingImage ? "Caricamento..." : "Pubblica Articolo"}</span>
-            </button>
-          </div>
-
-          <div className="lg:col-span-2 bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">Catalogo Staff</span>
-                <span className="text-xs sm:text-sm font-black text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
-                  {prodotti.length} capi inseriti
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setMostraAnteprimaCatalogo(true)}
-                className="h-10 px-4 text-xs sm:text-sm font-black bg-[#002b80] hover:bg-[#002060] text-white rounded-xl flex items-center justify-center gap-2 transition-all shadow-2xs cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faStore} className="text-xs" />
-                <span>Anteprima Negozio</span>
-              </button>
-            </div>
-
-            {prodotti.length === 0 ? (
-              <div className="p-16 text-center bg-slate-50 rounded-2xl">
-                <p className="text-sm text-slate-400 font-bold">Nessun capo inserito finora nel catalogo.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {prodotti.map(p => {
-                  const visibile = p.attivo !== false;
-                  return (
-                    <div 
-                      key={`cat-prod-${p.id}`} 
-                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border p-4 rounded-2xl transition-colors ${
-                        visibile ? 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-50' : 'bg-amber-50/40 border-amber-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        {p.immagine_url ? (
-                          <div 
-                            onClick={() => onZoomFoto && onZoomFoto(p.immagine_url, p.nome)}
-                            className="w-14 h-14 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1 shrink-0 cursor-zoom-in shadow-2xs"
-                            title="Ingrandisci"
-                          >
-                            <img src={p.immagine_url} alt="" className="w-full h-full object-contain" />
-                          </div>
-                        ) : (
-                          <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-300 text-xs font-black shrink-0">N/D</div>
-                        )}
-                        <div className="truncate">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-black text-slate-900 text-sm sm:text-base leading-tight truncate">{p.nome}</h4>
-                            {p.taglia_unica ? (
-                              <span className="text-xs font-black uppercase px-2 py-0.5 bg-blue-50 text-[#002b80] border border-blue-200 rounded-md">
-                                Unica
-                              </span>
-                            ) : (
-                              <span className="text-xs font-black uppercase px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md">
-                                {Array.isArray(p.taglie_disponibili) && p.taglie_disponibili.length > 0
-                                  ? `${p.taglie_disponibili[0]} — ${p.taglie_disponibili[p.taglie_disponibili.length - 1]}`
-                                  : "Standard"}
-                              </span>
-                            )}
-                            {!visibile && (
-                              <span className="text-xs font-black uppercase px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 rounded-md">
-                                Nascosto
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2.5 mt-1">
-                            <span className="text-[#002b80] font-black text-base tabular-nums">€{Number(p.prezzo || 0).toFixed(2)}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setProdottoInModifica({
-                            ...p,
-                            scala_taglie_id: p.scala_taglie_id || (p.taglia_unica ? (isNuoto ? "nuoto_zaino" : "pn_zaino") : (isNuoto ? "nuoto_shorts" : "pn_shorts"))
-                          })}
-                          className="h-9 w-9 sm:w-auto sm:px-3 text-xs sm:text-sm font-bold text-[#002b80] hover:bg-blue-50 border border-blue-200 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                          title="Modifica articolo"
-                        >
-                          <FontAwesomeIcon icon={faPenToSquare} />
-                          <span className="hidden sm:inline">Modifica</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onToggleVisibilitaProdotto(p.id, !visibile)}
-                          className={`h-9 w-9 sm:w-auto sm:px-3 text-xs sm:text-sm font-bold border rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0 ${
-                            visibile 
-                              ? 'text-slate-600 hover:bg-slate-200/60 border-slate-200' 
-                              : 'text-amber-800 bg-amber-100/70 hover:bg-amber-200/70 border-amber-300'
-                          }`}
-                          title={visibile ? "Nascondi articolo" : "Mostra articolo"}
-                        >
-                          <FontAwesomeIcon icon={visibile ? faEyeSlash : faEye} />
-                          <span className="hidden sm:inline">{visibile ? "Nascondi" : "Mostra"}</span>
-                        </button>
-
-                        <button 
-                          type="button"
-                          onClick={() => onEliminaProdotto(p.id)} 
-                          className="h-9 px-3 text-xs sm:text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
-                          title="Elimina articolo"
-                        >
-                          <FontAwesomeIcon icon={faTrashCan} className="text-xs sm:text-sm" />
-                          <span className="hidden sm:inline font-bold">Elimina</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        <TabCatalogoAdmin
+          nuovoProd={nuovoProd}
+          onSetNuovoProd={onSetNuovoProd}
+          settoreUtente={settoreUtente}
+          isNuoto={isNuoto}
+          anteprimaImmagine={anteprimaImmagine}
+          onRimuoviFile={onRimuoviFile}
+          fileInputRef={fileInputRef}
+          onFileChange={onFileChange}
+          fileImmagine={fileImmagine}
+          onCreaProdotto={onCreaProdotto}
+          uploadingImage={uploadingImage}
+          prodotti={prodotti}
+          setMostraAnteprimaCatalogo={setMostraAnteprimaCatalogo}
+          onZoomFoto={onZoomFoto}
+          setProdottoInModifica={setProdottoInModifica}
+          onToggleVisibilitaProdotto={onToggleVisibilitaProdotto}
+          onEliminaProdotto={onEliminaProdotto}
+        />
       )}
 
-      {/* ========================================================
-          TAB 4: GESTIONE ACCOUNT & PROFILI ATLETI ("UTENTE")
-         ======================================================== */}
       {adminTab === 'utenti' && (
-        <div className="space-y-6 animate-in fade-in duration-150">
-          
-          <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row justify-between md:items-center gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl shadow-2xs shrink-0">
-                <FontAwesomeIcon icon={faUsers} />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
-                  Gestione Utenti & Profili
-                </h3>
-                <p className="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-                  Visualizza tutti gli account con profili registrati in {settoreUtente.toUpperCase()} ({accountFiltrati.length}) e i carrelli attivi
-                </p>
-              </div>
-            </div>
-
-            <div className="relative flex-1 md:w-80">
-              <FontAwesomeIcon icon={faMagnifyingGlass} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" />
-              <input 
-                type="text" 
-                value={ricercaUtentiTab} 
-                onChange={e => setRicercaUtentiTab(e.target.value)} 
-                placeholder="Cerca per email, nominativo o atleta..." 
-                className="h-11 w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 text-xs sm:text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#002b80] transition-all"
-              />
-              {ricercaUtentiTab && (
-                <button
-                  type="button"
-                  onClick={() => setRicercaUtentiTab('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs"
-                >
-                  <FontAwesomeIcon icon={faXmark} />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {accountFiltrati.length === 0 ? (
-            <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl shadow-xs">
-              <p className="text-sm font-bold text-slate-400 italic">
-                Nessun account con profili in {settoreUtente.toUpperCase()} trovato per i criteri di ricerca impostati.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {accountFiltrati.map(account => {
-                const isAperto = accountEspansi.has(account.id);
-
-                return (
-                  <div 
-                    key={account.id} 
-                    className={`bg-white border rounded-3xl transition-all overflow-hidden ${
-                      isAperto 
-                        ? 'border-slate-300 shadow-sm' 
-                        : 'border-slate-200/90 hover:border-slate-300 shadow-2xs'
-                    }`}
-                  >
-                    {/* INTESTAZIONE CLICCABILE ACCORDION */}
-                    <div 
-                      onClick={() => toggleEspandiAccount(account.id)}
-                      className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none transition-colors ${
-                        isAperto ? 'bg-slate-50/80 border-b border-slate-200/80' : 'hover:bg-slate-50/40'
-                      }`}
-                    >
-                      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black shrink-0 transition-colors ${
-                          isAperto ? 'bg-[#002b80] text-white shadow-2xs' : 'bg-slate-100 text-slate-600'
-                        }`}>
-                          <FontAwesomeIcon icon={isAperto ? faChevronUp : faChevronDown} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="text-base sm:text-lg font-black text-slate-900 leading-snug break-words">
-                              {account.nomeCompleto}
-                            </h4>
-                            <span className="text-xs font-semibold text-slate-400 break-all">
-                              ({account.email})
-                            </span>
-                          </div>
-                          <span className="text-[11px] font-bold text-slate-500 block mt-0.5">
-                            {account.profili.length} {account.profili.length === 1 ? 'profilo' : 'profili'} • Carrello: {account.carrello.length} {account.carrello.length === 1 ? 'capo' : 'capi'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* TOOLBAR 4 ICON-BUTTONS IDENTICI */}
-                      <div 
-                        onClick={e => e.stopPropagation()} 
-                        className="flex items-center gap-2 shrink-0 self-end sm:self-auto"
-                      >
-                        {/* 1. AGGIUNGI PROFILO */}
-                        <button
-                          type="button"
-                          onClick={() => setProfiloInCreazione({
-                            utenteId: account.id,
-                            nome: '',
-                            cognome: '',
-                            categoria: categorieSettore[0] || 'Extra'
-                          })}
-                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm transition-all shadow-2xs active:scale-[0.98] cursor-pointer"
-                          title="Aggiungi nuovo profilo atleta a questo account"
-                        >
-                          <FontAwesomeIcon icon={faUserPlus} />
-                        </button>
-
-                        {/* 2. CREA ORDINE */}
-                        <button
-                          type="button"
-                          onClick={() => setAccountPerOrdine(account)}
-                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center text-sm transition-all shadow-2xs active:scale-[0.98] cursor-pointer"
-                          title="Crea ordine per questo account"
-                        >
-                          <FontAwesomeIcon icon={faCartPlus} />
-                        </button>
-
-                        {/* 3. MODIFICA ACCOUNT */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const { nome, cognome } = separaNomeCognome(account.nome, account.cognome, account.nomeCompleto);
-                            setAccountInModifica({
-                              id: account.id,
-                              nome,
-                              cognome,
-                              email: account.email
-                            });
-                          }}
-                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#002b80] border border-blue-200 flex items-center justify-center text-sm transition-all shadow-2xs active:scale-[0.98] cursor-pointer"
-                          title="Modifica nominativo account"
-                        >
-                          <FontAwesomeIcon icon={faPenToSquare} />
-                        </button>
-
-                        {/* 4. ELIMINA ACCOUNT */}
-                        <button
-                          type="button"
-                          onClick={() => handleRichiestaEliminaAccount(account)}
-                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 flex items-center justify-center text-sm transition-all shadow-2xs active:scale-[0.98] cursor-pointer"
-                          title="Elimina definitivamente l'account"
-                        >
-                          <FontAwesomeIcon icon={faTrashCan} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* CORPO ESPANSO */}
-                    {isAperto && (
-                      <div className="p-4 sm:p-6 space-y-5 bg-white animate-in slide-in-from-top-1 duration-150">
-                        
-                        {/* SEZIONE 1: PROFILI REGISTRATI */}
-                        <div>
-                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-2.5">
-                            Profili Registrati ({account.profili.length})
-                          </span>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                            {account.profili.map((prof, pIdx) => (
-                              <div 
-                                key={`acc-prof-${pIdx}`}
-                                className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between gap-2.5 hover:border-slate-300 transition-all"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <span className="text-xs sm:text-sm font-black text-slate-900 leading-snug break-words block">
-                                    {prof.nomeCompleto}
-                                  </span>
-                                  <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-md inline-block mt-1">
-                                    {prof.categoria}
-                                  </span>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  {/* MODIFICA PROFILO */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const { nome, cognome } = separaNomeCognome(prof.nome, prof.cognome, prof.nomeCompleto);
-                                      setProfiloInModifica({
-                                        utenteId: account.id,
-                                        nomeVecchio: prof.nomeCompleto,
-                                        nome,
-                                        cognome,
-                                        categoria: prof.categoria
-                                      });
-                                    }}
-                                    className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-[#002b80] border border-slate-200 flex items-center justify-center text-xs transition-colors cursor-pointer shadow-2xs"
-                                    title="Modifica dati del profilo"
-                                  >
-                                    <FontAwesomeIcon icon={faPenToSquare} />
-                                  </button>
-
-                                  {/* CESTINO PROFILO */}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRichiestaEliminaProfilo(account.id, prof, account.email)}
-                                    className="w-8 h-8 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 flex items-center justify-center text-xs transition-colors cursor-pointer shadow-2xs"
-                                    title="Elimina questo profilo"
-                                  >
-                                    <FontAwesomeIcon icon={faTrashCan} />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* SEZIONE 2: DETTAGLIO CAPI NEL CARRELLO ATTIVO */}
-                        <div className="pt-4 border-t border-slate-100">
-                          <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-                            <div className="flex items-center gap-2">
-                              <FontAwesomeIcon icon={faCartShopping} className="text-xs text-[#002b80]" />
-                              <span className="text-[10px] font-black uppercase tracking-wider text-slate-700">
-                                Carrello Attivo ({account.carrello.length} {account.carrello.length === 1 ? 'capo' : 'capi'})
-                              </span>
-                            </div>
-                            {account.carrello.length > 0 && (
-                              <span className="text-xs font-black text-[#002b80] tabular-nums">
-                                Totale: €{account.totaleCarrello.toFixed(2)}
-                              </span>
-                            )}
-                          </div>
-
-                          {account.carrello.length === 0 ? (
-                            <p className="text-xs text-slate-400 italic">Il carrello di questo utente è vuoto.</p>
-                          ) : (
-                            <div className="space-y-2.5">
-                              {account.carrello.map((capo, cIdx) => {
-                                const etichettaTaglia = capo.taglia && String(capo.taglia).startsWith("Junior ")
-                                  ? `JUNIOR ${String(capo.taglia).replace("Junior ", "")}`
-                                  : (capo.taglia || "Taglia Unica");
-
-                                return (
-                                  <div 
-                                    key={`cart-item-${account.id}-${cIdx}`}
-                                    className="p-3.5 sm:p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition-colors"
-                                  >
-                                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                                      {capo.immagine_url ? (
-                                        <div 
-                                          onClick={() => onZoomFoto && onZoomFoto(capo.immagine_url, capo.nomeProdotto)}
-                                          className="w-12 h-12 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0 cursor-zoom-in"
-                                          title="Ingrandisci foto"
-                                        >
-                                          <img src={capo.immagine_url} alt="" className="w-full h-full object-contain" />
-                                        </div>
-                                      ) : (
-                                        <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0 text-sm">
-                                          <FontAwesomeIcon icon={faShirt} />
-                                        </div>
-                                      )}
-
-                                      <div className="min-w-0 flex-1 space-y-1">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                          <span className="text-xs sm:text-sm font-black text-slate-900 leading-snug break-words">
-                                            {capo.nomeProdotto}
-                                          </span>
-                                          <span className="text-[10px] font-black uppercase text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-md whitespace-nowrap">
-                                            Taglia: {etichettaTaglia}
-                                          </span>
-                                        </div>
-
-                                        <p className="text-xs font-semibold text-slate-500 leading-snug break-words">
-                                          Intestato a: <strong className="text-slate-800 font-bold">{capo.atleta || 'Profilo'}</strong>
-                                        </p>
-
-                                        {(capo.nomePersonalizzato || capo.numeroPersonalizzato || capo.colorePersonalizzato) && (
-                                          <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
-                                            {capo.nomePersonalizzato && (
-                                              <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
-                                                "{capo.nomePersonalizzato}"
-                                              </span>
-                                            )}
-                                            {capo.numeroPersonalizzato && (
-                                              <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
-                                                N° {capo.numeroPersonalizzato}
-                                              </span>
-                                            )}
-                                            {capo.colorePersonalizzato && (
-                                              <span className="text-[10px] font-black text-[#002b80] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
-                                                {capo.colorePersonalizzato}
-                                              </span>
-                                            )}
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    {/* PREZZO E AZIONI ICONICHE MODIFICA ED ELIMINAZIONE */}
-                                    <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 shrink-0">
-                                      <span className="text-sm font-black text-[#002b80] tabular-nums">
-                                        €{Number(capo.prezzo || 0).toFixed(2)}
-                                      </span>
-
-                                      <div className="flex items-center gap-2">
-                                        {/* PULSANTE MODIFICA CAPO CARRELLO (SOLO ICONA) */}
-                                        <button
-                                          type="button"
-                                          onClick={() => setCapoCarrelloInModifica({ ...capo, utenteIdPadre: account.id })}
-                                          className="w-8 h-8 rounded-xl bg-white hover:bg-blue-50 text-[#002b80] border border-blue-200 flex items-center justify-center text-xs transition-all shadow-2xs active:scale-95 cursor-pointer"
-                                          title="Modifica articolo nel carrello"
-                                        >
-                                          <FontAwesomeIcon icon={faPenToSquare} />
-                                        </button>
-
-                                        {/* PULSANTE ELIMINA CAPO CARRELLO (SOLO ICONA) */}
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (chiediConferma) {
-                                              chiediConferma(
-                                                "Rimuovi dal Carrello",
-                                                `Confermi la rimozione dell'articolo "${capo.nomeProdotto}" (${capo.atleta || 'Profilo'}) dal carrello di ${account.nomeCompleto}?`,
-                                                () => onRimuoviCapoCarrelloUtente && onRimuoviCapoCarrelloUtente(account.id, capo.idUnivoco),
-                                                "Rimuovi Capo"
-                                              );
-                                            }
-                                          }}
-                                          className="w-8 h-8 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs transition-all shadow-2xs active:scale-95 cursor-pointer"
-                                          title="Rimuovi dal carrello"
-                                        >
-                                          <FontAwesomeIcon icon={faTrashCan} />
-                                        </button>
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <TabUtentiAdmin
+          settoreUtente={settoreUtente}
+          accountFiltrati={accountFiltrati}
+          ricercaUtentiTab={ricercaUtentiTab}
+          setRicercaUtentiTab={setRicercaUtentiTab}
+          accountEspansi={accountEspansi}
+          toggleEspandiAccount={toggleEspandiAccount}
+          categorieSettore={categorieSettore}
+          setProfiloInCreazione={setProfiloInCreazione}
+          setAccountPerOrdine={setAccountPerOrdine}
+          separaNomeCognome={separaNomeCognome}
+          setAccountInModifica={setAccountInModifica}
+          handleRichiestaEliminaAccount={handleRichiestaEliminaAccount}
+          setProfiloInModifica={setProfiloInModifica}
+          handleRichiestaEliminaProfilo={handleRichiestaEliminaProfilo}
+          onZoomFoto={onZoomFoto}
+          setCapoCarrelloInModifica={setCapoCarrelloInModifica}
+          chiediConferma={chiediConferma}
+          onRimuoviCapoCarrelloUtente={onRimuoviCapoCarrelloUtente}
+        />
       )}
 
       {/* ========================================================
