@@ -12,6 +12,10 @@ import ModalGuidaPrimoAccesso from './components/ModalGuidaPrimoAccesso';
 import CustomModal from './components/CustomModal';
 import BannerNotifiche from './components/BannerNotifiche';
 import ToastNotification from './components/ToastNotification';
+import ModalPrivacyPolicy from './components/ModalPrivacyPolicy';
+import ModalConsensoPrivacy from './components/ModalConsensoPrivacy';
+import BannerCookieTecnici from './components/BannerCookieTecnici';
+import { PRIVACY_VERSION, haAccettatoPrivacyCorrente } from './utils/privacyConfig';
 
 const PannelloAdmin = lazy(() => import('./components/PannelloAdmin'));
 
@@ -77,6 +81,7 @@ export default function App() {
   const [mostraModalCarrello, setMostraModalCarrello] = useState(false);
   const [mostraGuidaPrimoAccesso, setMostraGuidaPrimoAccesso] = useState(false);
   const [mostraModalSuccessoOrdine, setMostraModalSuccessoOrdine] = useState(false);
+  const [modalPrivacyTab, setModalPrivacyTab] = useState(null);
 
   const [settoreScelto, setSettoreScelto] = useState(() => {
     return sessionStorage.getItem("cnl_settore_richiesto") || 'pallanuoto';
@@ -204,6 +209,24 @@ export default function App() {
     setMostraGuidaPrimoAccesso(false);
   }, [utenteLoggato]);
 
+  const richiedeConsensoPrivacy = Boolean(
+    !loading && utenteLoggato && !haAccettatoPrivacyCorrente(utenteLoggato)
+  );
+
+  const accettaPrivacyCorrente = useCallback(async () => {
+    if (!utenteLoggato) return;
+    try {
+      await updateDoc(doc(db, "utenti", utenteLoggato.id), {
+        privacy_accettata: true,
+        privacy_versione: PRIVACY_VERSION,
+        privacy_accettata_il: serverTimestamp()
+      });
+      mostraMessaggio("Privacy confermata", "Grazie per aver confermato l'informativa.", "success");
+    } catch (err) {
+      mostraMessaggio("Errore", err.message, "error");
+    }
+  }, [utenteLoggato, mostraMessaggio]);
+
   const isQualcheModalAperto = Boolean(
     mostraModalCarrello || 
     mostraGuidaPrimoAccesso || 
@@ -211,7 +234,9 @@ export default function App() {
     zoomImage || 
     ordineInModifica || 
     modalConfig.isOpen || 
-    mostraModalSuccessoOrdine
+    mostraModalSuccessoOrdine ||
+    richiedeConsensoPrivacy ||
+    Boolean(modalPrivacyTab)
   );
 
   useEffect(() => {
@@ -2032,8 +2057,24 @@ Circolo Nuoto Lucca`
           onClose={() => setMostraModalProfilo(false)}
           onAggiornaProfilo={aggiornaProfilo}
           onCancellaAccount={cancellaAccount}
+          onApriPrivacy={(tab) => setModalPrivacyTab(tab || 'privacy')}
         />
       )}
+
+      <ModalConsensoPrivacy
+        isOpen={richiedeConsensoPrivacy}
+        onAccetta={accettaPrivacyCorrente}
+        onLogout={handleLogout}
+        onApriPolicy={(tab) => setModalPrivacyTab(tab || 'privacy')}
+      />
+
+      <ModalPrivacyPolicy
+        isOpen={Boolean(modalPrivacyTab)}
+        initialTab={modalPrivacyTab || 'privacy'}
+        onClose={() => setModalPrivacyTab(null)}
+      />
+
+      <BannerCookieTecnici onApriCookiePolicy={() => setModalPrivacyTab('cookie')} />
 
       {zoomImage && (
         <LightboxModal 
@@ -2176,6 +2217,28 @@ Circolo Nuoto Lucca`
           </Suspense>
         )}
       </main>
+
+      <footer className="max-w-7xl w-full mx-auto px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-2 text-center">
+        <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-slate-400">
+          <span>ASD Circolo Nuoto Lucca</span>
+          <span>·</span>
+          <button
+            type="button"
+            onClick={() => setModalPrivacyTab('privacy')}
+            className="hover:text-[#002b80] hover:underline cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+          <span>·</span>
+          <button
+            type="button"
+            onClick={() => setModalPrivacyTab('cookie')}
+            className="hover:text-[#002b80] hover:underline cursor-pointer"
+          >
+            Cookie Policy
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

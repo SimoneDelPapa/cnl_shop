@@ -33,7 +33,10 @@ import {
   faPaperPlane
 } from '@fortawesome/free-solid-svg-icons';
 import LightboxModal from './components/LightboxModal';
+import ModalPrivacyPolicy from './components/ModalPrivacyPolicy';
+import BannerCookieTecnici from './components/BannerCookieTecnici';
 import { ottimizzaImmagine } from './utils/cloudinary';
+import { PRIVACY_VERSION } from './utils/privacyConfig';
 
 export default function Auth({ onLoginSuccess, externalError, onClearExternalError, onSettoreChange }) {
   const [isRegistrazione, setIsRegistrazione] = useState(false);
@@ -48,6 +51,8 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
   const [password, setPassword] = useState('');
   const [nome, setNome] = useState('');
   const [cognome, setCognome] = useState('');
+  const [privacyAccettata, setPrivacyAccettata] = useState(false);
+  const [modalPrivacyTab, setModalPrivacyTab] = useState(null);
   const [loading, setLoading] = useState(false);
   const [messaggioInfo, setMessaggioInfo] = useState('');
   const [erroreLocale, setErroreLocale] = useState('');
@@ -153,6 +158,11 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
           setLoading(false);
           return;
         }
+        if (!privacyAccettata) {
+          setErroreLocale("Accetta l'Informativa Privacy per registrarti.");
+          setLoading(false);
+          return;
+        }
 
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         const userDocRef = doc(db, "utenti", cred.user.uid);
@@ -166,6 +176,9 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
           atleti: [],
           carrello_pallanuoto: [],
           carrello_nuoto: [],
+          privacy_accettata: true,
+          privacy_versione: PRIVACY_VERSION,
+          privacy_accettata_il: serverTimestamp(),
           creato_il: serverTimestamp()
         };
 
@@ -309,6 +322,14 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
           onClose={() => setZoomImage(null)} 
         />
       )}
+
+      <ModalPrivacyPolicy
+        isOpen={Boolean(modalPrivacyTab)}
+        initialTab={modalPrivacyTab || 'privacy'}
+        onClose={() => setModalPrivacyTab(null)}
+      />
+
+      <BannerCookieTecnici onApriCookiePolicy={() => setModalPrivacyTab('cookie')} />
 
       {/* 1. SEZIONE FORM AUTENTICAZIONE */}
       <div className="w-full max-w-full lg:col-span-5 xl:col-span-4 flex flex-col justify-start lg:justify-between px-5 py-5 sm:px-10 sm:py-8 lg:p-8 xl:p-12 bg-white z-10 lg:overflow-y-auto box-border">
@@ -469,9 +490,31 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
               </div>
             </div>
 
+            {isRegistrazione && (
+              <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={privacyAccettata}
+                  onChange={e => setPrivacyAccettata(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded accent-[#002b80] cursor-pointer shrink-0"
+                />
+                <span className="text-[11px] font-semibold text-slate-600 leading-snug">
+                  Ho letto la{' '}
+                  <button
+                    type="button"
+                    onClick={() => setModalPrivacyTab('privacy')}
+                    className="font-black text-[#002b80] hover:underline cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>{' '}
+                  e confermo di essere maggiorenne (o genitore/tutore per minori).
+                </span>
+              </label>
+            )}
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (isRegistrazione && !privacyAccettata)}
               className="w-full h-11 bg-[#002b80] hover:bg-[#002060] active:scale-[0.99] disabled:opacity-50 text-white font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mt-1"
             >
               <span>{loading ? "Attendi..." : (isRegistrazione ? "Registrati" : "Accedi")}</span>
@@ -479,13 +522,14 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
             </button>
           </form>
 
-          <div className="pt-1.5 text-center">
+          <div className="pt-1.5 text-center space-y-2">
             <p className="text-xs text-slate-600 font-semibold">
               {isRegistrazione ? "Hai già un account?" : "Nuovo utente?"}{" "}
               <button
                 type="button"
                 onClick={() => {
                   setIsRegistrazione(!isRegistrazione);
+                  setPrivacyAccettata(false);
                   setErroreLocale('');
                   setMessaggioInfo('');
                   setMostraTastoReinviaVerifica(false);
@@ -495,6 +539,23 @@ export default function Auth({ onLoginSuccess, externalError, onClearExternalErr
                 {isRegistrazione ? "Accedi" : "Registrati"}
               </button>
             </p>
+            <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-slate-400">
+              <button
+                type="button"
+                onClick={() => setModalPrivacyTab('privacy')}
+                className="hover:text-[#002b80] hover:underline cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => setModalPrivacyTab('cookie')}
+                className="hover:text-[#002b80] hover:underline cursor-pointer"
+              >
+                Cookie Policy
+              </button>
+            </div>
           </div>
         </div>
 

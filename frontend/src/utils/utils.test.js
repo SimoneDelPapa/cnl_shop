@@ -9,6 +9,7 @@ import {
 } from './taglie.js';
 import { ottimizzaImmagine } from './cloudinary.js';
 import { calcolaRegoleCalotta, risolviColoreCalotta } from './calotta.js';
+import { PRIVACY_VERSION, haAccettatoPrivacyCorrente } from './privacyConfig.js';
 
 describe('utils/taglie', () => {
   it('restituisce le scale corrette per pallanuoto e nuoto', () => {
@@ -84,5 +85,15 @@ describe('utils/calotta', () => {
     assert.equal(field.isRossoConsentito, false);
     assert.deepEqual(field.opzioniColori, ['BIANCA', 'NERA']);
     assert.equal(risolviColoreCalotta('ROSSA', '7', 'Maschile'), 'BIANCA');
+  });
+});
+
+describe('utils/privacyConfig', () => {
+  it('richiede privacy_accettata=true e versione corrente', () => {
+    assert.equal(haAccettatoPrivacyCorrente(null), false);
+    assert.equal(haAccettatoPrivacyCorrente({}), false);
+    assert.equal(haAccettatoPrivacyCorrente({ privacy_accettata: true, privacy_versione: '0.9' }), false);
+    assert.equal(haAccettatoPrivacyCorrente({ privacy_accettata: false, privacy_versione: PRIVACY_VERSION }), false);
+    assert.equal(haAccettatoPrivacyCorrente({ privacy_accettata: true, privacy_versione: PRIVACY_VERSION }), true);
   });
 });
